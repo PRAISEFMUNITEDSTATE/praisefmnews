@@ -18,7 +18,6 @@ import type {
   NewsArticle,
   NewsCategory,
   NewsInitPayload,
-  NewsUpdatePayload,
   SearchFilters,
 } from "./types.ts";
 import { formatClockTime, formatRelativeTime } from "./utils/formatters.ts";
@@ -42,6 +41,7 @@ const ALL_CATEGORIES: NewsCategory[] = [
   "Technology",
   "Sports",
   "Culture",
+  "Christian News",
 ];
 
 const SAVED_STORAGE_KEY = "praisefm_saved_articles_v1";
@@ -76,12 +76,12 @@ export default function App() {
     {}
   );
   const [lastUpdated, setLastUpdated] = useState<string>(
-    new Date().toISOString()
+    ""
   );
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Real-time SSE state
+  // Periodic news synchronization
   const [connectionStatus, setConnectionStatus] = useState<
     "connected" | "connecting" | "reconnecting"
   >("connecting");
@@ -140,117 +140,57 @@ export default function App() {
     [savedArticles]
   );
 
-  const mergeIncomingArticles = useCallback((incoming: NewsArticle[]) => {
-    if (incoming.length === 0) return;
-    setArticles((prev) => {
-      const map = new Map<string, NewsArticle>();
-      for (const item of incoming) {
-        map.set(item.id, item);
-      }
-      for (const item of prev) {
-        if (!map.has(item.id)) {
-          map.set(item.id, item);
-        }
-      }
-      return Array.from(map.values())
-        .sort(
-          (a, b) =>
-            new Date(b.publishedAt).getTime() -
-            new Date(a.publishedAt).getTime()
-        )
-        .slice(0, 300);
-    });
-  }, []);
-
-  // Connect to Real-Time SSE stream (/api/news/stream) + initial fallback
-  useEffect(() => {
-    let active = true;
-    let eventSource: EventSource | null = null;
-
-    const loadSnapshot = async () => {
-      try {
-        const res = await fetch("/api/news");
-        if (!res.ok) throw new Error("Failed to load news");
-        const data = (await res.json()) as NewsInitPayload;
-        if (!active) return;
-        setArticles(data.articles);
-        setAvailableSources(data.sources);
-        setCategoryCounts(data.categoryCounts);
-        setLastUpdated(data.lastUpdated);
-        setIsInitialLoading(false);
-        setLoadError(null);
-      } catch {
-        if (!active) return;
-        setLoadError(
-          "Unable to connect to the live news server. Please try refreshing."
-        );
-        setIsInitialLoading(false);
-      }
-    };
-
-    void loadSnapshot();
-
-    if (typeof EventSource !== "undefined") {
-      setConnectionStatus("connecting");
-      eventSource = new EventSource("/api/news/stream");
-
-      eventSource.addEventListener("open", () => {
-        if (active) setConnectionStatus("connected");
-      });
-
-      eventSource.addEventListener("news:init", (event) => {
-        if (!active) return;
-        try {
-          const data = JSON.parse(
-            (event as MessageEvent).data
-          ) as NewsInitPayload;
-          setArticles(data.articles);
-          setAvailableSources(data.sources);
-          setCategoryCounts(data.categoryCounts);
-          setLastUpdated(data.lastUpdated);
-          setIsInitialLoading(false);
-          setConnectionStatus("connected");
-        } catch {
-          // Ignore malformed SSE payload
-        }
-      });
-
-      eventSource.addEventListener("news:update", (event) => {
-        if (!active) return;
-        try {
-          const data = JSON.parse(
-            (event as MessageEvent).data
-          ) as NewsUpdatePayload;
-          setAvailableSources(data.sources);
-          setCategoryCounts(data.categoryCounts);
-          setLastUpdated(data.lastUpdated);
-
-          if (autoApplyRef.current) {
-            mergeIncomingArticles(data.newArticles);
-          } else {
-            setPendingUpdates((prev) => {
-              const existingIds = new Set(prev.map((p) => p.id));
-              const fresh = data.newArticles.filter(
-                (item) => !existingIds.has(item.id)
-              );
-              return [...fresh, ...prev];
-            });
-          }
-        } catch {
-          // Ignore malformed SSE update
-        }
-      });
-
-      eventSource.addEventListener("error", () => {
-        if (active) setConnectionStatus("reconnecting");
+  // Request snapshots rather than keeping a serverless function open.
+  const latestSnapshot = useRef<NewsArticle[]>([]);
+  const hasLoaded = useRef(false);
+  const [feedWarning, setFeedWarning] = useState<string | null>(null);
+  const applySnapshot = useCallback((data: NewsInitPayload, manual = false) => {
+    const previousIds = new Set(latestSnapshot.current.map(a => a.id));
+    latestSnapshot.current = data.articles;
+    if (!hasLoaded.current || manual || autoApplyRef.current) {
+      setArticles(data.articles);
+      setAvailableSources(data.sources);
+      setCategoryCounts(data.categoryCounts);
+      setPendingUpdates([]);
+    } else {
+      setPendingUpdates(prev => {
+        const pending = new Map(prev.map(a => [a.id, a]));
+        for (const a of data.articles) if (!previousIds.has(a.id)) pending.set(a.id, a);
+        return Array.from(pending.values()).slice(0, 300);
       });
     }
+    hasLoaded.current = true;
+    setLastUpdated(data.lastUpdated);
+    setFeedWarning(data.stale ? "News sources temporarily unavailable. Showing the last available snapshot." : data.feedStatus?.failed ? `${data.feedStatus.failed} of ${data.feedStatus.total} feeds temporarily unavailable.` : null);
+    setConnectionStatus(data.stale ? "reconnecting" : "connected");
+    setLoadError(null);
+    setIsInitialLoading(false);
+  }, []);
 
-    return () => {
-      active = false;
-      eventSource?.close();
+  useEffect(() => {
+    let active = true;
+    let busy = false;
+    const controller = new AbortController();
+    const loadSnapshot = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const res = await fetch("/api/news", {signal: controller.signal});
+        if (!res.ok) throw new Error("Failed to load news");
+        const data = await res.json() as NewsInitPayload;
+        if (active) applySnapshot(data);
+      } catch {
+        if (!active) return;
+        setConnectionStatus("reconnecting");
+        if (hasLoaded.current) setFeedWarning("Connection interrupted. Showing previously loaded news.");
+        else setLoadError("Unable to load news. Please try refreshing.");
+        setIsInitialLoading(false);
+      } finally { busy = false; }
     };
-  }, [mergeIncomingArticles]);
+    void loadSnapshot();
+    const timer = window.setInterval(() => { if (!document.hidden) void loadSnapshot(); }, 300_000);
+    return () => { active = false; controller.abort(); window.clearInterval(timer); };
+  }, [applySnapshot]);
 
   const hasCustomSearchActive =
     filters.q.trim() !== "" ||
@@ -305,7 +245,7 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [filters, hasCustomSearchActive]);
+  }, [filters, hasCustomSearchActive, lastUpdated]);
 
   const displayedArticles = useMemo(() => {
     if (searchResults !== null) return searchResults;
@@ -345,25 +285,22 @@ export default function App() {
     setIsRefreshing(true);
     try {
       const res = await fetch("/api/news/refresh", { method: "POST" });
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        articles: NewsArticle[];
-        sources: string[];
-        categoryCounts: Record<string, number>;
-        lastUpdated: string;
-      };
-      setArticles(data.articles);
-      setAvailableSources(data.sources);
-      setCategoryCounts(data.categoryCounts);
-      setLastUpdated(data.lastUpdated);
-      setPendingUpdates([]);
-    } finally {
-      setIsRefreshing(false);
-    }
+      if (!res.ok) throw new Error("Refresh failed");
+      applySnapshot(await res.json() as NewsInitPayload, true);
+    } catch {
+      setConnectionStatus("reconnecting");
+      if (hasLoaded.current) setFeedWarning("Refresh failed. Showing previously loaded news.");
+      else setLoadError("Unable to refresh the news. Please try again.");
+    } finally { setIsRefreshing(false); }
   };
 
   const handleApplyPending = () => {
-    mergeIncomingArticles(pendingUpdates);
+    const snapshot = latestSnapshot.current;
+    setArticles(snapshot);
+    setAvailableSources([...new Set(snapshot.map(a => a.source))].sort());
+    const counts: Record<string, number> = {All: snapshot.length};
+    for (const a of snapshot) counts[a.category] = (counts[a.category] || 0) + 1;
+    setCategoryCounts(counts);
     setPendingUpdates([]);
   };
 
@@ -463,7 +400,7 @@ export default function App() {
         onToggleSearch={() => setIsSearchOpen((prev) => !prev)}
       />
 
-      {/* Live SSE Dispatch & Breaking Wire Bar */}
+      {/* News Dispatch Bar */}
       <LiveDispatchBar
         connectionStatus={connectionStatus}
         lastUpdated={lastUpdated}
@@ -475,6 +412,7 @@ export default function App() {
         onOpenArticle={setSelectedArticle}
       />
 
+      {feedWarning && <div role="status" className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">{feedWarning}</div>}
       {/* Expandable Advanced Search System */}
       {isSearchOpen && (
         <AdvancedSearchPanel
@@ -506,8 +444,8 @@ export default function App() {
             <p className="text-xs font-semibold text-[#1B2038]">
               {pendingUpdates.length}{" "}
               {pendingUpdates.length === 1
-                ? "new U.S. story received live"
-                : "new U.S. stories received live"}
+                ? "new U.S. story available"
+                : "new U.S. stories available"}
               .
             </p>
             <button

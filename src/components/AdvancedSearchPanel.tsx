@@ -43,6 +43,7 @@ const CATEGORIES: NewsCategory[] = [
   "Technology",
   "Sports",
   "Culture",
+  "Christian News",
 ];
 
 const TIME_RANGES: Array<{ value: TimeRangeFilter; label: string }> = [

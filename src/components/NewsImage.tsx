@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useId } from "react";
 import { Radio } from "lucide-react";
 
 interface NewsImageProps {
@@ -19,6 +19,8 @@ export function NewsImage({
   priority = false,
 }: NewsImageProps) {
   const [hasError, setHasError] = useState(false);
+  const gridId = useId();
+  useEffect(() => setHasError(false), [src]);
 
   if (!src || hasError) {
     return (
@@ -34,7 +36,7 @@ export function NewsImage({
         >
           <defs>
             <pattern
-              id="editorial-grid"
+              id={gridId}
               width="24"
               height="24"
               patternUnits="userSpaceOnUse"
@@ -47,7 +49,7 @@ export function NewsImage({
               />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#editorial-grid)" />
+          <rect width="100%" height="100%" fill={`url(#${gridId})`} />
         </svg>
 
         <div className="relative z-10 flex items-center justify-between">

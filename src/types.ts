@@ -5,7 +5,8 @@ export type NewsCategory =
   | "Business"
   | "Technology"
   | "Sports"
-  | "Culture";
+  | "Culture"
+  | "Christian News";
 
 export type TimeRangeFilter = "all" | "1h" | "24h" | "7d" | "custom";
 
@@ -52,6 +53,8 @@ export interface NewsInitPayload {
   sources: string[];
   categoryCounts: Record<string, number>;
   lastUpdated: string;
+  feedStatus?: {total: number; successful: number; failed: number};
+  stale?: boolean;
 }
 
 export interface NewsUpdatePayload {

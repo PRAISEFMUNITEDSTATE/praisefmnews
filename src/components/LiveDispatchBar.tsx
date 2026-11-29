@@ -55,7 +55,7 @@ export function LiveDispatchBar({
             />
             <span>
               {connectionStatus === "connected"
-                ? "Live"
+                ? "Online"
                 : connectionStatus === "connecting"
                   ? "Connecting"
                   : "Reconnecting"}
@@ -75,11 +75,11 @@ export function LiveDispatchBar({
           </span>
 
           <span className="font-mono-tabular text-white/75 whitespace-nowrap">
-            Updated {formatClockTime(lastUpdated)}
+            Updated {formatClockTime(lastUpdated)} ET
           </span>
         </div>
 
-        {/* Live Breaking Headline Rotator */}
+        {/* Latest Headline Rotator */}
         {activeItem && (
           <div
             className="flex min-w-0 flex-1 items-center gap-2"
@@ -87,7 +87,7 @@ export function LiveDispatchBar({
             onMouseLeave={() => setIsPaused(false)}
           >
             <span className="shrink-0 bg-[#C8102E] px-2 py-0.5 text-[11px] font-bold tracking-wider uppercase">
-              Breaking
+              Latest
             </span>
             <button
               type="button"

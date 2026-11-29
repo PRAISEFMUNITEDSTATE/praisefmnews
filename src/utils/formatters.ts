@@ -28,6 +28,7 @@ export function formatClockTime(isoDate: string): string {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
+    timeZone: "America/New_York",
   });
 }
 
@@ -46,6 +47,7 @@ export function formatFullDateTime(isoDate: string): string {
 export function formatEditionHeaderDate(): string {
   return new Date().toLocaleDateString("en-US", {
     weekday: "long",
+    timeZone: "America/New_York",
     month: "long",
     day: "numeric",
     year: "numeric",
