@@ -1,0 +1,6 @@
+{
+  "name": "Praise FM News",
+  "description": "Real-time United States news portal with live updates, national coverage, and advanced search.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
