@@ -611,7 +611,7 @@ export default function App() {
                         <span aria-hidden="true">·</span>
                         <span>{formatRelativeTime(leadArticle.publishedAt)}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{leadArticle.readTimeMin} min read</span>
+                        <span>Article preview</span>
                       </div>
 
                       <h1
@@ -638,7 +638,7 @@ export default function App() {
                         onClick={() => setSelectedArticle(leadArticle)}
                         className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#C8102E] hover:underline"
                       >
-                        <span>Read story</span>
+                        <span>Read preview</span>
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <button
@@ -889,7 +889,7 @@ export default function App() {
                               onClick={() => setSelectedArticle(article)}
                               className="cursor-pointer font-semibold text-[#1B2038] hover:text-[#C8102E]"
                             >
-                              Read summary
+                              Read preview
                             </button>
 
                             <a
@@ -936,7 +936,7 @@ export default function App() {
                                 </button>
                               </div>
                               <div className="mt-2 flex flex-wrap items-center gap-4 text-xs">
-                                <button type="button" onClick={() => setSelectedArticle(article)} className="cursor-pointer font-semibold text-[#1B2038] hover:text-[#C8102E]">Read summary</button>
+                                <button type="button" onClick={() => setSelectedArticle(article)} className="cursor-pointer font-semibold text-[#1B2038] hover:text-[#C8102E]">Read preview</button>
                                 <a href={article.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-slate-500 hover:text-[#C8102E]">Source <ExternalLink className="h-3 w-3" aria-hidden="true" /></a>
                               </div>
                             </article>

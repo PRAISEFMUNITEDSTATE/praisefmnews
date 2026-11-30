@@ -417,6 +417,19 @@ function estimateReadTime(text: string): number {
   return Math.max(1, Math.min(8, Math.ceil(words / 45) + 1));
 }
 
+function hasArticlePreview(summary: string): boolean {
+  return summary.trim().length >= 15 && !/^Read the original report from .+ for full details\.?$/i.test(summary.trim());
+}
+
+function mergeArticlePreview(existing: NewsArticle, incoming: NewsArticle): NewsArticle {
+  const updated = { ...existing };
+  if (!existing.imageUrl && incoming.imageUrl) updated.imageUrl = incoming.imageUrl;
+  if (!hasArticlePreview(existing.summary) && hasArticlePreview(incoming.summary)) {
+    updated.summary = incoming.summary;
+  }
+  return updated;
+}
+
 function parseRssItem(item: CustomRssItem, feed: FeedSource): NewsArticle | null {
   const rawTitle = cleanHtml(item.title);
   const link = item.link?.trim();
@@ -452,7 +465,8 @@ function parseRssItem(item: CustomRssItem, feed: FeedSource): NewsArticle | null
     summary = `Read the original report from ${source} for full details.`;
   }
   if (summary.length > 260) {
-    summary = `${summary.slice(0, 257).trim()}...`;
+    const cut = summary.slice(0, 257);
+    summary = `${cut.replace(/\s+\S*$/, "").trim() || cut.trim()}...`;
   }
 
   const rawDate = item.isoDate || item.pubDate;
@@ -536,11 +550,8 @@ async function performRefresh(): Promise<NewsArticle[]> {
         if (!existing) {
           articleMap.set(article.id, article);
           newlyAdded.push(article);
-        } else if (!existing.imageUrl && article.imageUrl) {
-          articleMap.set(article.id, {
-            ...existing,
-            imageUrl: article.imageUrl,
-          });
+        } else {
+          articleMap.set(article.id, mergeArticlePreview(existing, article));
         }
       }
     }
@@ -558,12 +569,10 @@ async function performRefresh(): Promise<NewsArticle[]> {
     for (const article of snapshotArticles) {
       const match = byPublisherAndTitle.get(photoMatchKey(article));
       if (match) {
-        if (!match.imageUrl) {
-          const updated = { ...match, imageUrl: article.imageUrl };
-          articleMap.set(match.id, updated);
-          byPublisherAndTitle.set(photoMatchKey(updated), updated);
-          enriched++;
-        }
+        const updated = mergeArticlePreview(match, article);
+        if (updated.imageUrl !== match.imageUrl) enriched++;
+        articleMap.set(match.id, updated);
+        byPublisherAndTitle.set(photoMatchKey(updated), updated);
       } else {
         articleMap.set(article.id, article);
         byPublisherAndTitle.set(photoMatchKey(article), article);
@@ -572,6 +581,18 @@ async function performRefresh(): Promise<NewsArticle[]> {
       }
     }
     serpapiReport = { fetchedAt: snapshot.fetchedAt, available: snapshotArticles.length, added, enriched, mode, stale };
+
+    // Reuse a real preview only for an exact normalized publisher/title match.
+    const knownPreviews = new Map<string, NewsArticle>();
+    for (const a of articleMap.values()) {
+      if (hasArticlePreview(a.summary)) knownPreviews.set(photoMatchKey(a), a);
+    }
+    for (const a of articleMap.values()) {
+      const match = knownPreviews.get(photoMatchKey(a));
+      if (match && !hasArticlePreview(a.summary)) {
+        articleMap.set(a.id, { ...a, summary: match.summary });
+      }
+    }
 
     // Keep up to 300 most recent U.S. articles in memory
     sortedArticles = Array.from(articleMap.values())
@@ -876,6 +897,9 @@ export function createNewsApp() {
   app.get("/api/news/health", (_req: Request, res: Response) => {
     res.status(sortedArticles.length && feedStatus.successful > 0 ? 200 : 503).json({ lastUpdated: lastUpdatedIso, articleCount: sortedArticles.length, articlesWithImage: sortedArticles.filter(a => a.imageUrl).length, articlesWithoutImage: sortedArticles.filter(a => !a.imageUrl).length,
       imageCoveragePercent: sortedArticles.length ? Math.round(1000 * sortedArticles.filter(a => a.imageUrl).length / sortedArticles.length) / 10 : 0,
+      articlesWithPreview: sortedArticles.filter(a => hasArticlePreview(a.summary)).length,
+      articlesWithoutPreview: sortedArticles.filter(a => !hasArticlePreview(a.summary)).length,
+      previewCoveragePercent: sortedArticles.length ? Math.round(1000 * sortedArticles.filter(a => hasArticlePreview(a.summary)).length / sortedArticles.length) / 10 : 0,
       serpapi: serpapiReport,
       photosBySource: photoCoverage(sortedArticles),
       photosByFeed: photoFeedReport.map(row => ({ ...row, withoutImage: row.articles - row.withImage,

@@ -7,6 +7,77 @@ const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 function text(value) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
 }
+// Reuse supplied descriptions; never fabricate text or copy the article body.
+function decodeEntities(value) {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt|nbsp);/gi, (all, key) => {
+    const k = key.toLowerCase();
+    if (k.startsWith('#')) {
+      const code = k.startsWith('#x') ? parseInt(k.slice(2), 16) : Number(k.slice(1));
+      return Number.isInteger(code) && code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : all;
+    }
+    return ({amp:'&',quot:'"',apos:"'",lt:'<',gt:'>',nbsp:' '})[k] ?? all;
+  });
+}
+function previewText(value, title = '') {
+  const clean = text(decodeEntities(text(value).replace(/<[^>]*>/g, ' '))).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (clean.length < 15 || normalize(clean) === normalize(title) || /^Read the original report from .+ for full details\.?$/i.test(clean) || /^(?:access denied|just a moment|subscribe to|enable javascript|please log in|sign in to|verify (?:that )?you are human|page not found)/i.test(clean)) return '';
+  if (clean.length <= 260) return clean;
+  const cut = clean.slice(0, 257);
+  return (cut.replace(/\s+\S*$/, '').trim() || cut.trim()) + '...';
+}
+
+// Optional metadata lookup only on explicitly approved, known publisher hosts.
+// No redirect following, no body extraction, no paywall bypass.
+const knownHosts = new Set(['www.npr.org','npr.org','www.nytimes.com','nytimes.com','www.cbsnews.com','www.espn.com','www.nbcnews.com','abcnews.go.com','www.cnbc.com','www.nasa.gov','www.christianpost.com','www2.cbn.com','www.pbs.org','www.washingtonpost.com']);
+export function extractDescription(html, title = '') {
+  const head = html.split(/<\/head\s*>/i)[0].split(/<body\b/i)[0];
+  const meta = new Map();
+  for (const tag of head.match(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi) || []) {
+    const attrs = {};
+    for (const m of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4];
+    const key = (attrs.property || attrs.name || '').toLowerCase();
+    if (attrs.content && !meta.has(key)) meta.set(key, attrs.content);
+  }
+  for (const key of ['og:description','twitter:description','description']) {
+    const value = previewText(meta.get(key), title);
+    if (value) return value;
+  }
+  return '';
+}
+async function fetchDescription(article, approved, fetcher) {
+  const url = new URL(article.link);
+  if (url.protocol !== 'https:' || url.username || url.password || url.port || !knownHosts.has(url.hostname) || !approved.has(url.hostname)) return '';
+  try {
+    const res = await fetcher(url, {redirect:'error', signal:AbortSignal.timeout(3000), headers:{Accept:'text/html','User-Agent':'PraiseFMNews/2.6 (+https://praisefmnews.vercel.app)'}});
+    if (!res.ok || !res.headers.get('content-type')?.includes('text/html') || !res.body) { await res.body?.cancel(); return ''; }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let html = '', bytes = 0;
+    try {
+      while (bytes < 196608) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        const chunk = value.subarray(0,196608-bytes);
+        bytes += chunk.byteLength;
+        html += decoder.decode(chunk,{stream:true});
+        if (/<\/head\s*>|<body\b/i.test(html)) break;
+      }
+      return extractDescription(html,article.title);
+    } finally { await reader.cancel().catch(()=>{}); }
+  } catch { return ''; }
+}
+export async function enrichPreviews(articles, hosts = '', fetcher = fetch) {
+  const approved = new Set(hosts.toLowerCase().split(',').map(h=>h.trim()).filter(h=>knownHosts.has(h)));
+  const candidates = articles.filter(a=>!previewText(a.summary,a.title) && approved.has(new URL(a.link).hostname)).slice(0,24);
+  let enriched = 0;
+  for (let i=0;i<candidates.length;i+=4) {
+    await Promise.all(candidates.slice(i,i+4).map(async article=>{
+      const summary = await fetchDescription(article,approved,fetcher);
+      if (summary) { article.summary=summary; enriched++; }
+    }));
+  }
+  return enriched;
+}
 function httpsUrl(value, image = false) {
   if (typeof value !== 'string' || !/^https:\/\//i.test(value)) return null;
   try {
@@ -52,9 +123,10 @@ export function convertResults(payload, now = Date.now()) {
     const published = Date.parse(row.iso_date || row.published_at || '');
     if (!title || !source || !link || !imageUrl || !Number.isFinite(published) || published > now + 300000 || now - published > 7*86400000) continue;
     const id = hashId(`${normalize(title).replace(/[^a-z0-9]+/g, ' ').trim()}::${normalize(source).trim()}`);
-    const suppliedSummary = text(row.snippet || row.description);
-    const summary = suppliedSummary ? suppliedSummary.slice(0, 260) : `Read the original report from ${source} for full details.`;
+    const suppliedSummary = previewText(row.snippet, title) || previewText(row.description, title);
+    const summary = suppliedSummary ? suppliedSummary : `Read the original report from ${source} for full details.`;
     if (!unique.has(id)) unique.set(id, { id, title, source, link, imageUrl, publishedAt: new Date(published).toISOString(), category: categoryOf(title), summary, readTimeMin: 1 });
+    else if (suppliedSummary && !previewText(unique.get(id).summary, title)) unique.get(id).summary = suppliedSummary;
   }
   return [...unique.values()].sort((a,b) => Date.parse(b.publishedAt)-Date.parse(a.publishedAt)).slice(0, 100);
 }
@@ -70,6 +142,8 @@ async function main() {
   if (payload.error || (payload.search_metadata?.status && payload.search_metadata.status !== 'Success')) throw new Error('SerpApi did not report success. No snapshot changed.');
   const articles = convertResults(payload);
   if (!articles.length) throw new Error('No recent articles with valid image URLs. No snapshot changed.');
+  const metadataPreviews = await enrichPreviews(articles, process.env.PREVIEW_METADATA_HOSTS || '');
+  console.log(`Article previews: ${articles.filter(a=>previewText(a.summary,a.title)).length}/${articles.length} (metadata added: ${metadataPreviews}).`);
   const jsonOutput = process.env.SERPAPI_JSON_OUTPUT?.trim();
   const target = jsonOutput ? resolve(jsonOutput) : resolve(dirname(fileURLToPath(import.meta.url)), '../backend/serpapi-snapshot.ts');
   const snapshot = { fetchedAt: new Date().toISOString(), articles };

@@ -21,6 +21,7 @@ jobs:
       - name: Import one search
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+          PREVIEW_METADATA_HOSTS: ${{ vars.PREVIEW_METADATA_HOSTS }}
           SERPAPI_JSON_OUTPUT: ${{ runner.temp }}/serpapi.json
         run: node scripts/import-serpapi.mjs
       - name: Publish data branch (not main)

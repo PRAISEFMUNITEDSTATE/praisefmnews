@@ -49,6 +49,8 @@ export function ArticleModal({
   }, [article, onClose]);
 
   if (!article) return null;
+  const hasPreview = article.summary.trim().length >= 15 &&
+    !/^Read the original report from .+ for full details\.?$/i.test(article.summary.trim());
 
   const handleCopy = async () => {
     try {
@@ -163,7 +165,7 @@ export function ArticleModal({
               {formatFullDateTime(article.publishedAt)}
             </time>
             <span aria-hidden="true">·</span>
-            <span>{article.readTimeMin} min read</span>
+            <span>Article preview</span>
           </div>
 
           <h2
@@ -185,9 +187,17 @@ export function ArticleModal({
             priority
           />
 
-          <p className="mt-6 max-w-prose text-base leading-relaxed text-slate-800">
-            {article.summary}
-          </p>
+          <section aria-label="Article preview" className="mt-6">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#C8102E]">
+              {hasPreview ? "Article preview" : "Original report"}
+            </p>
+            <p className="max-w-prose whitespace-pre-line text-base leading-relaxed text-slate-800">
+              {hasPreview ? article.summary : "A preview is not available for this story. Read the full report at the original source."}
+            </p>
+            <p className="mt-3 text-xs text-slate-500">
+              Source: {article.source}. Full article available from the original publisher.
+            </p>
+          </section>
 
           {/* Actions Row */}
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5">
@@ -197,7 +207,7 @@ export function ArticleModal({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-md bg-[#C8102E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#A60D26]"
             >
-              <span>Read full story at source</span>
+              <span>Continue reading at source</span>
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
 
