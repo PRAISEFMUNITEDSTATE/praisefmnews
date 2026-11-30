@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-30T02:20:19.360Z",
+  "fetchedAt": "2026-11-30T03:07:06.169Z",
   "articles": [
     {
       "id": "pfm_zc6rlz",
@@ -98,7 +98,8 @@
       "publishedAt": "2026-11-29T23:39:00.000Z",
       "category": "Technology",
       "summary": "The Saudi-led coalition that is fighting the Iran-backed Houthi militia said it intercepted more ballistic missile attacks on Saturday.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     },
     {
       "id": "pfm_1a5o4q1",
@@ -417,7 +418,8 @@
       "publishedAt": "2026-11-29T18:43:29.000Z",
       "category": "Technology",
       "summary": "Elon Musk's SpaceX is demanding a Washington Post retraction over Iran's alleged use of Starlink against U.S. forces as scrutiny of its contracts mounts.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     },
     {
       "id": "pfm_ko7f0u",
@@ -516,7 +518,8 @@
       "publishedAt": "2026-11-29T16:53:00.000Z",
       "category": "U.S. News",
       "summary": "Millions were under weather alerts across the United States on Sunday, as difficult weather threatened to snarl the last of Thanksgiving travel.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     },
     {
       "id": "pfm_ftuat1",
@@ -648,7 +651,8 @@
       "publishedAt": "2026-11-29T13:51:00.000Z",
       "category": "U.S. News",
       "summary": "Saturday’s earthquake was the strongest to hit the Los Angeles area since 2014.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     },
     {
       "id": "pfm_3ayfn9",
@@ -692,7 +696,8 @@
       "publishedAt": "2026-11-29T12:01:42.000Z",
       "category": "U.S. News",
       "summary": "The Iran war and disagreements over production capacity threaten another difficult year for OPEC+, as the rival U.S. continues to gain market share.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     },
     {
       "id": "pfm_13gxe3w",
@@ -868,7 +873,8 @@
       "publishedAt": "2026-11-28T23:25:57.000Z",
       "category": "U.S. News",
       "summary": "Elon Musk became enraged upon learning of two unauthorized uses of Starlink that his team concluded were related to the Iran war, the report said.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     },
     {
       "id": "pfm_1cfn1fc",
@@ -890,7 +896,8 @@
       "publishedAt": "2026-11-28T22:28:03.000Z",
       "category": "U.S. News",
       "summary": "The Federal Deposit Insurance Corp. said First Citizens Bank would take over all deposits and assets of Evansville, Indiana-based United Fidelity.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     },
     {
       "id": "pfm_1jxgvly",
@@ -945,7 +952,8 @@
       "publishedAt": "2026-11-28T14:06:43.000Z",
       "category": "U.S. News",
       "summary": "Centcom denied a claim by the head of Iran's navy that his country's forces struck the USS Abraham Lincoln aircraft carrier on the first day of the war.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     },
     {
       "id": "pfm_ph01q7",
@@ -1055,7 +1063,8 @@
       "publishedAt": "2026-11-27T13:00:42.000Z",
       "category": "Politics",
       "summary": "Polls closed on Sunday for a snap election in Spain that could bring socialist Prime Minister Pedro Sánchez's eight years in power to an end.",
-      "readTimeMin": 1
+      "readTimeMin": 1,
+      "previewFetchedAt": "2026-11-30T02:20:19.360Z"
     }
   ]
 }
