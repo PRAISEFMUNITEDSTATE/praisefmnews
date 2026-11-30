@@ -8,7 +8,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { AdvancedSearchPanel } from "./components/AdvancedSearchPanel.tsx";
-import { ArticleModal } from "./components/ArticleModal.tsx";
 import { Header } from "./components/Header.tsx";
 import { HighlightText } from "./components/HighlightText.tsx";
 import { LiveDispatchBar } from "./components/LiveDispatchBar.tsx";
@@ -44,7 +43,7 @@ const ALL_CATEGORIES: NewsCategory[] = [
   "Christian News",
 ];
 
-const SAVED_STORAGE_KEY = "praisefm_saved_articles_v1";
+const SAVED_STORAGE_KEY = "praisefm_fox_private_saved_v1";
 const RECENT_QUERIES_KEY = "praisefm_recent_queries_v1";
 
 function loadSavedArticles(): NewsArticle[] {
@@ -103,13 +102,13 @@ export default function App() {
   // Live Web Grounding state (Gemini + Google Search)
   const [liveWebResult, setLiveWebResult] =
     useState<LiveWebSearchResult | null>(null);
-  const [liveWebLoading, setLiveWebLoading] = useState(false);
+  const liveWebLoading = false;
   const [liveWebError, setLiveWebError] = useState<string | null>(null);
 
   // Reader & Bookmarks
-  const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(
-    null
-  );
+  const setSelectedArticle = useCallback((article: NewsArticle) => {
+    window.open(article.link, "_blank", "noopener,noreferrer");
+  }, []);
   const [savedArticles, setSavedArticles] = useState<NewsArticle[]>(() =>
     loadSavedArticles()
   );
@@ -317,32 +316,8 @@ export default function App() {
     setPendingUpdates([]);
   };
 
-  const handleRunLiveWebSearch = async () => {
-    const query = filters.q.trim();
-    if (!query) return;
-    saveQueryToHistory(query);
-    setLiveWebLoading(true);
-    setLiveWebError(null);
-
-    try {
-      const res = await fetch("/api/news/live-search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setLiveWebError(
-          data.error || "Unable to search live web sources right now."
-        );
-      } else {
-        setLiveWebResult(data as LiveWebSearchResult);
-      }
-    } catch {
-      setLiveWebError("Connection error while running live web search.");
-    } finally {
-      setLiveWebLoading(false);
-    }
+  const handleRunLiveWebSearch = () => {
+    setLiveWebError("AI search is disabled during the private Fox News test.");
   };
 
   const handleToggleSave = useCallback((article: NewsArticle) => {
@@ -425,6 +400,7 @@ export default function App() {
         onToggleSearch={() => setIsSearchOpen((prev) => !prev)}
       />
 
+      <div className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">Private evaluation · Fox News RSS · Not for public distribution</div>
       {/* News Dispatch Bar */}
       <LiveDispatchBar
         connectionStatus={connectionStatus}
@@ -611,7 +587,7 @@ export default function App() {
                         <span aria-hidden="true">·</span>
                         <span>{formatRelativeTime(leadArticle.publishedAt)}</span>
                         <span aria-hidden="true">·</span>
-                        <span>Article preview</span>
+                        <span>Fox News</span>
                       </div>
 
                       <h1
@@ -638,7 +614,7 @@ export default function App() {
                         onClick={() => setSelectedArticle(leadArticle)}
                         className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#C8102E] hover:underline"
                       >
-                        <span>Read preview</span>
+                        <span>Read on Fox News</span>
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <button
@@ -772,8 +748,7 @@ export default function App() {
                       No stories match your current filters
                     </h3>
                     <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-                      Try removing keywords, widening the time window, or using{" "}
-                      <strong>Search Live Web</strong> in Advanced Search.
+                      Try removing keywords or widening the time window.
                     </p>
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                       <button
@@ -783,18 +758,7 @@ export default function App() {
                       >
                         Show all U.S. stories
                       </button>
-                      {filters.q.trim() && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsSearchOpen(true);
-                            void handleRunLiveWebSearch();
-                          }}
-                          className="cursor-pointer rounded-md bg-[#1B2038] px-4 py-2 text-sm font-semibold text-white hover:bg-[#272F52]"
-                        >
-                          Search "{filters.q.trim()}" on Live Web
-                        </button>
-                      )}
+
                     </div>
                   </div>
                 ) : (
@@ -889,7 +853,7 @@ export default function App() {
                               onClick={() => setSelectedArticle(article)}
                               className="cursor-pointer font-semibold text-[#1B2038] hover:text-[#C8102E]"
                             >
-                              Read preview
+                              Read on Fox News
                             </button>
 
                             <a
@@ -936,7 +900,7 @@ export default function App() {
                                 </button>
                               </div>
                               <div className="mt-2 flex flex-wrap items-center gap-4 text-xs">
-                                <button type="button" onClick={() => setSelectedArticle(article)} className="cursor-pointer font-semibold text-[#1B2038] hover:text-[#C8102E]">Read preview</button>
+                                <button type="button" onClick={() => setSelectedArticle(article)} className="cursor-pointer font-semibold text-[#1B2038] hover:text-[#C8102E]">Read on Fox News</button>
                                 <a href={article.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-slate-500 hover:text-[#C8102E]">Source <ExternalLink className="h-3 w-3" aria-hidden="true" /></a>
                               </div>
                             </article>
@@ -1129,14 +1093,6 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Article Reader Modal */}
-      <ArticleModal
-        article={selectedArticle}
-        isSaved={selectedArticle ? savedIds.has(selectedArticle.id) : false}
-        onToggleSave={handleToggleSave}
-        onImageUnavailable={handleImageUnavailable}
-        onClose={() => setSelectedArticle(null)}
-      />
     </div>
   );
 }

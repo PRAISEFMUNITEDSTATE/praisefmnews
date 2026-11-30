@@ -177,12 +177,12 @@ export function AdvancedSearchPanel({
           <button
             type="button"
             onClick={onRunLiveWebSearch}
-            disabled={!filters.q.trim() || liveWebLoading}
+            disabled={true}
             className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#1B2038] px-5 text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-[#272F52] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              {liveWebLoading ? "Searching Web..." : "Search Live Web"}
+              AI search disabled
             </span>
           </button>
         </div>

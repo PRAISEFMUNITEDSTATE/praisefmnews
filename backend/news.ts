@@ -1,12 +1,8 @@
 import "dotenv/config";
-import { serpapiSnapshot } from "./serpapi-snapshot.ts";
-import { loadSerpapiSnapshot } from "./serpapi-remote.ts";
 import express from "express";
 import type { Request, Response } from "express";
 import Parser from "rss-parser";
-import { GoogleGenAI } from "@google/genai";
 import type {
-  GroundingSource,
   NewsArticle,
   NewsCategory,
   NewsInitPayload,
@@ -25,85 +21,15 @@ interface FeedSource {
   isGoogleNews?: boolean;
 }
 
+// Private, non-commercial evaluation of the official Fox News RSS feeds.
 const FEED_SOURCES: FeedSource[] = [
-  { url: "https://news.google.com/rss/search?q=Christian+church+faith+United+States&hl=en-US&gl=US&ceid=US:en", defaultCategory: "Christian News", sourceFallback: "Christian News", isGoogleNews: true },
-  {
-    url: "https://news.google.com/rss/headlines/section/geo/United%20States?hl=en-US&gl=US&ceid=US:en",
-    defaultCategory: "U.S. News",
-    sourceFallback: "U.S. Headlines",
-    isGoogleNews: true,
-  },
-  {
-    url: "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en",
-    defaultCategory: "U.S. News",
-    sourceFallback: "U.S. Nation",
-    isGoogleNews: true,
-  },
-  {
-    url: "https://feeds.npr.org/1003/rss.xml",
-    defaultCategory: "U.S. News",
-    sourceFallback: "NPR",
-  },
-  {
-    url: "https://feeds.npr.org/1014/rss.xml",
-    defaultCategory: "Politics",
-    sourceFallback: "NPR Politics",
-  },
-  {
-    url: "https://rss.nytimes.com/services/xml/rss/nyt/US.xml",
-    defaultCategory: "U.S. News",
-    sourceFallback: "The New York Times",
-  },
-  {
-    url: "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
-    defaultCategory: "Politics",
-    sourceFallback: "NYT Politics",
-  },
-  {
-    url: "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en",
-    defaultCategory: "Business",
-    sourceFallback: "U.S. Business",
-    isGoogleNews: true,
-  },
-  {
-    url: "https://feeds.npr.org/1006/rss.xml",
-    defaultCategory: "Business",
-    sourceFallback: "NPR Business",
-  },
-  {
-    url: "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
-    defaultCategory: "Business",
-    sourceFallback: "NYT Business",
-  },
-  {
-    url: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en",
-    defaultCategory: "Technology",
-    sourceFallback: "U.S. Tech",
-    isGoogleNews: true,
-  },
-  {
-    url: "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-US&gl=US&ceid=US:en",
-    defaultCategory: "Sports",
-    sourceFallback: "U.S. Sports",
-    isGoogleNews: true,
-  },
-  {
-    url: "https://rss.nytimes.com/services/xml/rss/nyt/Sports.xml",
-    defaultCategory: "Sports",
-    sourceFallback: "NYT Sports",
-  },
-  {
-    url: "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=en-US&gl=US&ceid=US:en",
-    defaultCategory: "Culture",
-    sourceFallback: "U.S. Culture",
-    isGoogleNews: true,
-  },
+  { url: "https://moxie.foxnews.com/google-publisher/us.xml", defaultCategory: "U.S. News", sourceFallback: "Fox News" },
+  { url: "https://moxie.foxnews.com/google-publisher/politics.xml", defaultCategory: "Politics", sourceFallback: "Fox News" },
+  { url: "https://moxie.foxnews.com/google-publisher/sports.xml", defaultCategory: "Sports", sourceFallback: "Fox News" },
+  { url: "https://moxie.foxnews.com/google-publisher/tech.xml", defaultCategory: "Technology", sourceFallback: "Fox News" },
+  { url: "https://moxie.foxnews.com/google-publisher/science.xml", defaultCategory: "Technology", sourceFallback: "Fox News" },
+  { url: "https://moxie.foxnews.com/google-publisher/latest.xml", defaultCategory: "U.S. News", sourceFallback: "Fox News" },
 ];
-
-// Optional official science/technology source. Enable only after reviewing media rights.
-if (process.env.ENABLE_NASA_FEED === "true") {
-  FEED_SOURCES.push({ url: "https://www.nasa.gov/news-release/feed/", defaultCategory: "Technology", sourceFallback: "NASA" });
-}
 
 interface CustomRssItem {
   guid?: string;
@@ -148,7 +74,7 @@ let lastUpdatedIso = "";
 let lastAttempt = 0;
 let feedStatus = { total: FEED_SOURCES.length, successful: 0, failed: 0 };
 let refreshPromise: Promise<NewsArticle[]> | null = null;
-let serpapiReport = { fetchedAt: "", available: 0, added: 0, enriched: 0, mode: "bundled", stale: true };
+let serpapiReport = { fetchedAt: "", available: 0, added: 0, enriched: 0, mode: "disabled", stale: false };
 let photoFeedReport: Array<{ feed: string; url: string; successful: boolean; articles: number; withImage: number }> = [];
 
 function photoCoverage(articles: NewsArticle[]) {
@@ -263,94 +189,6 @@ function extractImageUrl(item: CustomRssItem): string | null {
   return null;
 }
 
-// Optional metadata lookup, only for explicitly authorized publisher hosts.
-// No Google News redirect decoding, no following redirects, no open proxy.
-const KNOWN_PHOTO_HOSTS = new Set(["www.nytimes.com", "nytimes.com", "www.npr.org", "npr.org"]);
-const photoCache = new Map<string, { url: string | null; expires: number }>();
-function permittedPhotoPage(link: string): boolean {
-  try {
-    const u = new URL(link);
-    const authorized = (process.env.PHOTO_METADATA_HOSTS || "").toLowerCase().split(",").map(h => h.trim());
-    return u.protocol === "https:" && !u.port && !u.username && !u.password &&
-      KNOWN_PHOTO_HOSTS.has(u.hostname) && authorized.includes(u.hostname);
-  } catch { return false; }
-}
-
-function imageFromMetadata(html: string, page: string): string | null {
-  const images = new Map<string, string>();
-  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
-    const attrs = htmlAttributes(tag);
-    const key = (attrs.property || attrs.name || "").toLowerCase();
-    if (attrs.content && !images.has(key)) images.set(key, attrs.content);
-  }
-  for (const key of ["og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src"]) {
-    const url = safeImageUrl(images.get(key), page);
-    if (url) return url;
-  }
-  return null;
-}
-
-async function fetchArticleImage(link: string): Promise<string | null> {
-  if (!permittedPhotoPage(link)) return null;
-  const cached = photoCache.get(link);
-  if (cached && cached.expires > Date.now()) return cached.url;
-  let image: string | null = null;
-  try {
-    const response = await fetch(link, {
-      redirect: "error", signal: AbortSignal.timeout(2200),
-      headers: { Accept: "text/html", "User-Agent": "PraiseFMNews/2.1 (+https://praisefmnews.vercel.app)" },
-    });
-    if (response.ok && response.headers.get("content-type")?.includes("text/html") && response.body) {
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let html = ""; let bytes = 0;
-      try {
-        while (bytes < 262144) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const chunk = value.subarray(0, 262144 - bytes);
-          bytes += chunk.byteLength;
-          html += decoder.decode(chunk, { stream: true });
-          if (/<\/head\s*>/i.test(html)) break;
-        }
-        image = imageFromMetadata(html, link);
-      } finally { await reader.cancel().catch(() => {}); }
-    } else { await response.body?.cancel(); }
-  } catch { /* Metadata is optional: never block delivery of RSS news. */ }
-  if (photoCache.size >= 500) photoCache.delete(photoCache.keys().next().value!);
-  photoCache.set(link, { url: image, expires: Date.now() + (image ? 43200000 : 1800000) });
-  return image;
-}
-
-function photoMatchKey(article: NewsArticle): string {
-  const source = normalizeText(article.source).replace(/[^a-z0-9 ]/g, "").trim();
-  const canonical = /^(the new york times|nyt (politics|business|sports))$/.test(source) ? "nyt" :
-    /^npr( politics| business)?$/.test(source) ? "npr" : source;
-  return canonical + "::" + normalizeText(article.title).replace(/[^a-z0-9]+/g, " ").trim();
-}
-
-async function enrichArticleImages(articles: NewsArticle[]): Promise<void> {
-  const directImages = new Map<string, string>();
-  const direct = articles.filter(a => {
-    try { return KNOWN_PHOTO_HOSTS.has(new URL(a.link).hostname); } catch { return false; }
-  });
-  // At most six metadata requests in parallel, and only when opted in.
-  const eligible = direct.filter(a => !a.imageUrl && permittedPhotoPage(a.link))
-    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-  const unique = Array.from(new Map(eligible.map(a => [a.link, a])).values());
-  const pending = unique.filter(a => !photoCache.has(a.link) || photoCache.get(a.link)!.expires <= Date.now()).slice(0, 6);
-  await Promise.all(pending.map(async a => { a.imageUrl = await fetchArticleImage(a.link); }));
-  for (const a of direct) {
-    const cached = photoCache.get(a.link);
-    if (!a.imageUrl && cached && cached.expires > Date.now()) a.imageUrl = cached.url;
-    if (a.imageUrl) directImages.set(photoMatchKey(a), a.imageUrl);
-  }
-  // Share a photo only for the exact same normalized headline AND publisher.
-  for (const a of articles) {
-    if (!a.imageUrl) a.imageUrl = directImages.get(photoMatchKey(a)) || null;
-  }
-}
-
 function normalizeText(value: string): string {
   return value
     .normalize("NFD")
@@ -358,48 +196,14 @@ function normalizeText(value: string): string {
     .toLowerCase();
 }
 
-function classifyArticle(
-  title: string,
-  summary: string,
-  fallback: ArticleCategory
-): ArticleCategory {
-  if (fallback !== "U.S. News") return fallback;
-  const text = normalizeText(`${title} ${summary}`);
-  if (
-    /\b(white house|congress|senate|house of representatives|supreme court|washington|pentagon|trump|biden|gop|democrat|republican|election|capitol|governor|federal)\b/.test(
-      text
-    )
-  ) {
-    return "Politics";
-  }
-  if (
-    /\b(wall street|dow|nasdaq|s&p|federal reserve|fed|inflation|stock|market|economy|gdp|treasury|tariff|earnings|jobs report|retail)\b/.test(
-      text
-    )
-  ) {
-    return "Business";
-  }
-  if (
-    /\b(artificial intelligence|ai|apple|google|microsoft|meta|nvidia|tesla|silicon valley|cybersecurity|nasa|spacex|software|iphone)\b/.test(
-      text
-    )
-  ) {
-    return "Technology";
-  }
-  if (
-    /\b(nfl|nba|mlb|nhl|ncaa|super bowl|world series|quarterback|touchdown|playoffs|olympics|espn|championship)\b/.test(
-      text
-    )
-  ) {
-    return "Sports";
-  }
-  if (
-    /\b(hollywood|movie|film|broadway|grammy|oscar|album|concert|museum|streaming|netflix|book|festival)\b/.test(
-      text
-    )
-  ) {
-    return "Culture";
-  }
+function foxCategory(path: string, fallback: ArticleCategory): ArticleCategory {
+  if (/^\/(?:politics)(?:\/|$)/i.test(path)) return "Politics";
+  if (/^\/sports(?:\/|$)/i.test(path)) return "Sports";
+  if (/^\/(?:tech|science)(?:\/|$)/i.test(path)) return "Technology";
+  if (/^\/business(?:\/|$)/i.test(path)) return "Business";
+  if (/^\/entertainment(?:\/|$)/i.test(path)) return "Culture";
+  if (/^\/(?:faith|religion)(?:\/|$)/i.test(path)) return "Christian News";
+  if (/^\/us(?:\/|$)/i.test(path)) return "U.S. News";
   return fallback;
 }
 
@@ -418,69 +222,28 @@ function estimateReadTime(text: string): number {
 }
 
 function hasArticlePreview(summary: string): boolean {
-  return summary.trim().length >= 15 && !/^Read the original report from .+ for full details\.?$/i.test(summary.trim());
+  return summary.trim().length > 0;
 }
 
 function mergeArticlePreview(existing: NewsArticle, incoming: NewsArticle): NewsArticle {
-  const updated = { ...existing };
+  const updated = { ...existing, title: incoming.title, summary: incoming.summary, link: incoming.link, publishedAt: incoming.publishedAt, category: incoming.category };
   if (!existing.imageUrl && incoming.imageUrl) updated.imageUrl = incoming.imageUrl;
-  if (!hasArticlePreview(existing.summary) && hasArticlePreview(incoming.summary)) {
-    updated.summary = incoming.summary;
-  }
   return updated;
 }
 
-// Also filter RSS and older snapshots so social posts cannot return via fallback.
-function editorialArticleAllowed(title: string, source: string, link: string): boolean {
-  if (title.length > 180 || title.trim().split(/\s+/).length > 30 || title.trim().length < 8) return false;
-  if (/^(linkedin|facebook|instagram|tiktok|reddit|twitter|youtube|x)(?:\.com)?$/i.test(source.trim())) return false;
-  try {
-    const host = new URL(link).hostname.toLowerCase();
-    if (/(^|\.)(linkedin\.com|facebook\.com|instagram\.com|tiktok\.com|reddit\.com|twitter\.com|x\.com|youtube\.com|youtu\.be|threads\.net)$/.test(host)) return false;
-  } catch { return false; }
-  return true;
-}
-
 function parseRssItem(item: CustomRssItem, feed: FeedSource): NewsArticle | null {
-  const rawTitle = cleanHtml(item.title);
+  const title = cleanHtml(item.title);
   const link = item.link?.trim();
-  if (!rawTitle || !link || !/^https?:\/\//i.test(link)) return null;
-
-  let title = rawTitle;
-  let source = feed.sourceFallback;
-
-  if (feed.isGoogleNews) {
-    const sourceText =
-      typeof item.source === "string" ? item.source : item.source?._;
-    if (sourceText) {
-      source = cleanHtml(sourceText);
-    }
-    const separatorIdx = rawTitle.lastIndexOf(" - ");
-    if (separatorIdx > 15) {
-      const possibleSource = rawTitle.slice(separatorIdx + 3).trim();
-      if (possibleSource.length > 1 && possibleSource.length < 40) {
-        if (!sourceText) source = possibleSource;
-        title = rawTitle.slice(0, separatorIdx).trim();
-      }
-    }
-  }
-
-  if (!editorialArticleAllowed(title, source, link)) return null;
-
-  // Google News RSS descriptions list related headlines, not article summaries.
-  let summary = feed.isGoogleNews ? "" : cleanHtml(
-    item.contentSnippet || item.summary || item.description
-  );
-  if (summary === rawTitle || summary.startsWith(title)) {
-    summary = summary.slice(title.length).replace(/^[\s\-–·]+/, "").trim();
-  }
-  if (!summary || summary.length < 15) {
-    summary = `Read the original report from ${source} for full details.`;
-  }
-  if (summary.length > 260) {
-    const cut = summary.slice(0, 257);
-    summary = `${cut.replace(/\s+\S*$/, "").trim() || cut.trim()}...`;
-  }
+  if (!title || !link) return null;
+  let url: URL;
+  try { url = new URL(link); } catch { return null; }
+  if (url.protocol !== "https:" || url.username || url.password || url.port ||
+      !["www.foxnews.com", "foxnews.com"].includes(url.hostname)) return null;
+  // Exclude obvious opinion, videos and non-news entries from the latest feed.
+  if (/^\/(?:opinion|video|videos|games|deals)(?:\/|$)/i.test(url.pathname)) return null;
+  if (feed.url.endsWith("/latest.xml") && !/^\/(?:us|politics|sports|tech|science|business|entertainment|faith|religion)(?:\/|$)/i.test(url.pathname)) return null;
+  const source = "Fox News";
+  const summary = cleanHtml(item.description || item.summary || item.contentSnippet);
 
   const rawDate = item.isoDate || item.pubDate;
   if (!rawDate) return null;
@@ -488,9 +251,9 @@ function parseRssItem(item: CustomRssItem, feed: FeedSource): NewsArticle | null
   if (Number.isNaN(parsedDate.getTime()) || parsedDate.getTime() > Date.now() + 300_000) return null;
   const publishedAt = parsedDate.toISOString();
 
-  const category = classifyArticle(title, summary, feed.defaultCategory);
+  const category = foxCategory(url.pathname, feed.defaultCategory);
   const imageUrl = extractImageUrl(item);
-  const id = hashId(`${normalizeText(title).replace(/[^a-z0-9]+/g, " ").trim()}::${normalizeText(source).trim()}`);
+  const id = hashId(`foxnews.com${url.pathname.replace(/\/$/, "")}`);
 
   return {
     id,
@@ -533,11 +296,10 @@ function getMetadataSummary() {
 async function performRefresh(): Promise<NewsArticle[]> {
   lastAttempt = Date.now();
   {
-    const snapshotTask = loadSerpapiSnapshot(serpapiSnapshot);
     const results = await Promise.allSettled(
       FEED_SOURCES.map(async (feed) => {
         const parsed = await parser.parseURL(feed.url);
-        const items = (parsed.items || []).slice(0, 20);
+        const items = (parsed.items || []).slice(0, 25);
         return items
           .map((item) => parseRssItem(item, feed))
           .filter((article): article is NewsArticle => article !== null);
@@ -553,8 +315,10 @@ async function performRefresh(): Promise<NewsArticle[]> {
         successful: result.status === "fulfilled", articles: articles.length,
         withImage: articles.filter(a => !!a.imageUrl).length };
     });
-    const incoming = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
-    await enrichArticleImages(incoming);
+    if (successful === results.length) {
+      const currentIds = new Set(results.flatMap(r => r.status === "fulfilled" ? r.value.map(a => a.id) : []));
+      for (const id of articleMap.keys()) if (!currentIds.has(id)) articleMap.delete(id);
+    }
     const newlyAdded: NewsArticle[] = [];
     for (const res of results) {
       if (res.status !== "fulfilled") continue;
@@ -566,44 +330,6 @@ async function performRefresh(): Promise<NewsArticle[]> {
         } else {
           articleMap.set(article.id, mergeArticlePreview(existing, article));
         }
-      }
-    }
-
-    // The optional snapshot is generated outside Vercel. No paid API calls per visitor.
-    const now = Date.now();
-    const { snapshot, mode, stale } = await snapshotTask;
-    const snapshotArticles = snapshot.articles.filter(a => {
-      const published = Date.parse(a.publishedAt);
-      return editorialArticleAllowed(a.title, a.source, a.link) && !!safeImageUrl(a.imageUrl) && Number.isFinite(published) && published <= now + 300_000 && now - published <= 7 * 86_400_000;
-    });
-    let added = 0;
-    let enriched = 0;
-    const byPublisherAndTitle = new Map(Array.from(articleMap.values()).map(a => [photoMatchKey(a), a]));
-    for (const article of snapshotArticles) {
-      const match = byPublisherAndTitle.get(photoMatchKey(article));
-      if (match) {
-        const updated = mergeArticlePreview(match, article);
-        if (updated.imageUrl !== match.imageUrl) enriched++;
-        articleMap.set(match.id, updated);
-        byPublisherAndTitle.set(photoMatchKey(updated), updated);
-      } else {
-        articleMap.set(article.id, article);
-        byPublisherAndTitle.set(photoMatchKey(article), article);
-        newlyAdded.push(article);
-        added++;
-      }
-    }
-    serpapiReport = { fetchedAt: snapshot.fetchedAt, available: snapshotArticles.length, added, enriched, mode, stale };
-
-    // Reuse a real preview only for an exact normalized publisher/title match.
-    const knownPreviews = new Map<string, NewsArticle>();
-    for (const a of articleMap.values()) {
-      if (hasArticlePreview(a.summary)) knownPreviews.set(photoMatchKey(a), a);
-    }
-    for (const a of articleMap.values()) {
-      const match = knownPreviews.get(photoMatchKey(a));
-      if (match && !hasArticlePreview(a.summary)) {
-        articleMap.set(a.id, { ...a, summary: match.summary });
       }
     }
 
@@ -776,57 +502,17 @@ function filterAndSortArticles(params: {
   return filtered;
 }
 
-function getGeminiClient(): GoogleGenAI | null {
-  if (process.env.ENABLE_PUBLIC_AI !== "true") return null;
-  if (!process.env.GEMINI_MODEL?.trim()) return null;
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === "MY_GEMINI_API_KEY") {
-    return null;
-  }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        "User-Agent": "aistudio-build",
-      },
-    },
-  });
-}
-
-function extractGroundingSources(response: unknown): GroundingSource[] {
-  const candidate = (
-    response as {
-      candidates?: Array<{
-        groundingMetadata?: {
-          groundingChunks?: Array<{
-            web?: { uri?: string; title?: string };
-          }>;
-        };
-      }>;
-    }
-  )?.candidates?.[0];
-
-  const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-  const seen = new Set<string>();
-  const sources: GroundingSource[] = [];
-
-  for (const chunk of chunks) {
-    const uri = chunk.web?.uri;
-    const title = chunk.web?.title;
-    if (uri && !seen.has(uri)) {
-      seen.add(uri);
-      sources.push({
-        uri,
-        title: title || new URL(uri).hostname.replace(/^www\./, ""),
-      });
-    }
-  }
-  return sources;
-}
-
 export function createNewsApp() {
   const app = express();
   app.disable("x-powered-by");
+  app.use("/api/news", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    if (process.env.VERCEL || process.env.NODE_ENV === "production" || process.env.FOX_PRIVATE_TEST !== "true") {
+      res.status(403).json({ error: "Fox RSS is enabled only for explicit private development evaluation." });
+      return;
+    }
+    next();
+  });
   app.use(express.json({ limit: "8kb" }));
   app.use("/api/news", async (req: Request, res: Response, next) => {
     try {
@@ -849,7 +535,7 @@ export function createNewsApp() {
       categoryCounts,
       lastUpdated: lastUpdatedIso,
     };
-    res.setHeader("Cache-Control", feedStatus.successful ? "public, s-maxage=240, stale-while-revalidate=60" : "no-store");
+    res.setHeader("Cache-Control", "no-store");
     res.json({ ...payload, feedStatus, stale: feedStatus.successful === 0 });
   });
 
@@ -910,9 +596,11 @@ export function createNewsApp() {
   app.get("/api/news/health", (_req: Request, res: Response) => {
     res.status(sortedArticles.length && feedStatus.successful > 0 ? 200 : 503).json({ lastUpdated: lastUpdatedIso, articleCount: sortedArticles.length, articlesWithImage: sortedArticles.filter(a => a.imageUrl).length, articlesWithoutImage: sortedArticles.filter(a => !a.imageUrl).length,
       imageCoveragePercent: sortedArticles.length ? Math.round(1000 * sortedArticles.filter(a => a.imageUrl).length / sortedArticles.length) / 10 : 0,
+      articlesWith35PlusWords: sortedArticles.filter(a => a.summary.trim().split(/\s+/).length >= 35).length,
       articlesWithPreview: sortedArticles.filter(a => hasArticlePreview(a.summary)).length,
       articlesWithoutPreview: sortedArticles.filter(a => !hasArticlePreview(a.summary)).length,
       previewCoveragePercent: sortedArticles.length ? Math.round(1000 * sortedArticles.filter(a => hasArticlePreview(a.summary)).length / sortedArticles.length) / 10 : 0,
+      sourceMode: "fox-private-test", geminiEnabled: false,
       serpapi: serpapiReport,
       photosBySource: photoCoverage(sortedArticles),
       photosByFeed: photoFeedReport.map(row => ({ ...row, withoutImage: row.articles - row.withImage,
@@ -924,115 +612,12 @@ export function createNewsApp() {
     const category = typeof req.query.category === "string" ? req.query.category : "All";
     const limit = Math.min(20, Math.max(1, Number(req.query.limit) || 5));
     const articles = sortedArticles.filter(a => category === "All" || a.category === category).slice(0, limit);
-    res.setHeader("Cache-Control", feedStatus.successful ? "public, s-maxage=240" : "no-store");
+    res.setHeader("Cache-Control", "no-store");
     res.json({ station: "Praise FM USA", language: "en-US", lastUpdated: lastUpdatedIso, stale: feedStatus.successful === 0, articles: articles.map(({title, summary, source, link, publishedAt, category}) => ({title, summary, source, link, publishedAt, category})) });
   });
 
-  let aiWindowStart = 0;
-  let aiCalls = 0;
-  app.use(["/api/news/live-search", "/api/news/context"], (_req, res, next) => {
-    if (Date.now() - aiWindowStart >= 60_000) { aiWindowStart = Date.now(); aiCalls = 0; }
-    if (++aiCalls > 5) { res.status(429).json({error: "AI request limit reached. Try again later."}); return; }
-    next();
-  });
-
-  app.post("/api/news/live-search", async (req: Request, res: Response) => {
-    const query =
-      typeof req.body?.query === "string" ? req.body.query.trim() : "";
-    if (!query || query.length > 300) {
-      res
-        .status(400)
-        .json({ error: "Enter a search query to run live web search." });
-      return;
-    }
-
-    const ai = getGeminiClient();
-    if (!ai) {
-      res.status(503).json({
-        error:
-          "AI web search is disabled or not configured. RSS news remains available.",
-      });
-      return;
-    }
-
-    try {
-      const response = await ai.models.generateContent({
-        model: process.env.GEMINI_MODEL!,
-        contents: `Act as managing editor for Praise FM News (United States edition). Search for the latest verified U.S. news regarding: "${query}".
-Write in clear, objective American English, structured into:
-1. Current Overview (2 to 3 concise paragraphs covering the latest verified U.S. developments).
-2. Key Takeaways (up to 4 factual bullet points with relevant dates or figures when available).
-Do not invent facts or include technical markup.`,
-        config: {
-          tools: [{ googleSearch: {} }],
-        },
-      });
-
-      const summary =
-        response.text?.trim() || "Unable to generate a summary for this query.";
-      const sources = extractGroundingSources(response);
-
-      res.json({
-        query,
-        summary,
-        sources,
-        generatedAt: new Date().toISOString(),
-      });
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to run live web search.";
-      res.status(500).json({
-        error: `Live web search failed: ${message}`,
-      });
-    }
-  });
-
-  app.post("/api/news/context", async (req: Request, res: Response) => {
-    const title =
-      typeof req.body?.title === "string" ? req.body.title.trim() : "";
-    const source =
-      typeof req.body?.source === "string" ? req.body.source.trim() : "";
-    if (!title || title.length > 500 || source.length > 200) {
-      res.status(400).json({ error: "Article title is missing." });
-      return;
-    }
-
-    const ai = getGeminiClient();
-    if (!ai) {
-      res.status(503).json({
-        error:
-          "AI context is disabled or not configured. Open the original report for details.",
-      });
-      return;
-    }
-
-    try {
-      const response = await ai.models.generateContent({
-        model: process.env.GEMINI_MODEL!,
-        contents: `Act as a senior U.S. news analyst at Praise FM News. Provide up-to-date, verified journalistic background on this United States news story: "${title}" (originally published by ${source || "U.S. press"}).
-Write in clear American English, up to 3 concise paragraphs explaining the background, key stakes, and what to watch next.`,
-        config: {
-          tools: [{ googleSearch: {} }],
-        },
-      });
-
-      const summary =
-        response.text?.trim() || "Context is currently unavailable.";
-      const sources = extractGroundingSources(response);
-
-      res.json({
-        query: title,
-        summary,
-        sources,
-        generatedAt: new Date().toISOString(),
-      });
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to load article context.";
-      res.status(500).json({
-        error: `Could not retrieve live context: ${message}`,
-      });
-    }
+  app.post(["/api/news/live-search", "/api/news/context"], (_req, res) => {
+    res.status(503).json({ error: "AI is disabled during the private Fox RSS evaluation." });
   });
 
   app.use("/api", (_req, res) => { res.status(404).json({error: "Unknown API endpoint"}); });
