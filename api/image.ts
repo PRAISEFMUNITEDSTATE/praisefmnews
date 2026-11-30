@@ -1,4 +1,13 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+type VercelRequest = {
+  query: Record<string, string | string[] | undefined>;
+};
+
+type VercelResponse = {
+  status: (code: number) => VercelResponse;
+  json: (body: unknown) => VercelResponse;
+  send: (body: unknown) => VercelResponse;
+  setHeader: (name: string, value: string) => VercelResponse;
+};
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const rawUrl = req.query.url;
