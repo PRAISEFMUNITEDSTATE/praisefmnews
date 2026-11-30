@@ -16,12 +16,14 @@ interface ArticleModalProps {
   isSaved: boolean;
   onToggleSave: (article: NewsArticle) => void;
   onClose: () => void;
+  onImageUnavailable?: (url: string) => void;
 }
 
 export function ArticleModal({
   article,
   isSaved,
   onToggleSave,
+  onImageUnavailable,
   onClose,
 }: ArticleModalProps) {
   const [copied, setCopied] = useState(false);
@@ -172,16 +174,16 @@ export function ArticleModal({
             {article.title}
           </h2>
 
-          <div className="mt-5 aspect-[16/9] w-full overflow-hidden rounded-md border border-slate-200">
-            <NewsImage
-              src={article.imageUrl}
-              alt={article.title}
-              category={article.category}
-              source={article.source}
-              className="h-full w-full"
-              priority
-            />
-          </div>
+          <NewsImage
+            src={article.imageUrl}
+            alt={article.title}
+            category={article.category}
+            source={article.source}
+            className="h-full w-full"
+            containerClassName="mt-5 aspect-[16/9] w-full overflow-hidden rounded-md border border-slate-200"
+            onUnavailable={onImageUnavailable}
+            priority
+          />
 
           <p className="mt-6 max-w-prose text-base leading-relaxed text-slate-800">
             {article.summary}

@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { ImageOff, Radio } from "lucide-react";
+import { useState } from "react";
 
 interface NewsImageProps {
   src: string | null;
@@ -8,85 +7,62 @@ interface NewsImageProps {
   source: string;
   className?: string;
   priority?: boolean;
+  containerClassName?: string;
+  onClick?: () => void;
+  onUnavailable?: (url: string) => void;
+}
+
+// Keep the browser on HTTPS and use the same validity rule in App.tsx.
+export function getNewsImageUrl(src: string | null | undefined): string | null {
+  if (typeof src !== "string") return null;
+  try {
+    const url = new URL(src.trim());
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export function NewsImage({
   src,
   alt,
-  category,
-  source,
   className = "",
   priority = false,
+  containerClassName,
+  onClick,
+  onUnavailable,
 }: NewsImageProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imageUrl = getNewsImageUrl(src);
 
-  useEffect(() => {
-    setHasError(false);
-  }, [src]);
+  // Remove the entire image slot, including its wrapper, when unavailable.
+  if (!imageUrl || failedUrl === imageUrl) return null;
 
-  const imageUrl = src?.trim();
-
-  const validImage =
-    imageUrl && /^https:\/\//i.test(imageUrl);
-
-  // Editorial placeholder
-  if (!validImage || hasError) {
-    return (
-      <div
-        className={`relative flex flex-col justify-between
-          overflow-hidden bg-gradient-to-br
-          from-[#1B2038] via-[#232A48] to-[#131729]
-          p-5 text-white ${className}`}
-        role="img"
-        aria-label={`Photo unavailable: ${alt}`}
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-widest text-white/80">
-            {category}
-          </span>
-
-          <Radio
-            className="h-4 w-4 text-[#C8102E]"
-            aria-hidden="true"
-          />
-        </div>
-
-        <div className="flex flex-1 flex-col items-center justify-center py-4">
-          <ImageOff
-            className="mb-3 h-8 w-8 text-white/30"
-            aria-hidden="true"
-          />
-
-          <span className="text-xs text-white/50">
-            Photo unavailable
-          </span>
-        </div>
-
-        <div>
-          <p className="text-xs font-medium text-white/60">
-            {source}
-          </p>
-
-          <p className="mt-1 text-[10px] uppercase tracking-widest text-white/40">
-            Praise FM News
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Original article photograph
-  return (
+  const image = (
     <img
+      key={imageUrl}
       src={imageUrl}
       alt={alt}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={`bg-slate-100 object-contain
-        object-center ${className}`}
+      onError={() => {
+        setFailedUrl(imageUrl);
+        onUnavailable?.(imageUrl);
+      }}
+      className={`bg-slate-100 object-contain object-center ${className}`}
     />
   );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} aria-label={`Read story: ${alt}`} className={containerClassName}>
+        {image}
+      </button>
+    );
+  }
+  return containerClassName ? <div className={containerClassName}>{image}</div> : image;
 }

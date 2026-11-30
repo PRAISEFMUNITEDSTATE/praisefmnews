@@ -12,7 +12,7 @@ import { ArticleModal } from "./components/ArticleModal.tsx";
 import { Header } from "./components/Header.tsx";
 import { HighlightText } from "./components/HighlightText.tsx";
 import { LiveDispatchBar } from "./components/LiveDispatchBar.tsx";
-import { NewsImage } from "./components/NewsImage.tsx";
+import { getNewsImageUrl, NewsImage } from "./components/NewsImage.tsx";
 import type {
   LiveWebSearchResult,
   NewsArticle,
@@ -115,6 +115,18 @@ export default function App() {
   );
   const [sidebarTab, setSidebarTab] = useState<"wire" | "saved">("wire");
   const [visibleCount, setVisibleCount] = useState(18);
+  // Remember failed URLs for this browser session, not permanently.
+  const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
+  const handleImageUnavailable = useCallback((url: string) => {
+    setFailedImages((previous) => {
+      if (previous.has(url)) return previous;
+      return new Set([...previous, url]);
+    });
+  }, []);
+  const hasArticleImage = useCallback((article: NewsArticle) => {
+    const url = getNewsImageUrl(article.imageUrl);
+    return url !== null && !failedImages.has(url);
+  }, [failedImages]);
 
   const autoApplyRef = useRef(autoApplyUpdates);
   autoApplyRef.current = autoApplyUpdates;
@@ -248,10 +260,11 @@ export default function App() {
   }, [filters, hasCustomSearchActive, lastUpdated]);
 
   const displayedArticles = useMemo(() => {
-    if (searchResults !== null) return searchResults;
-    if (filters.category === "All") return articles;
-    return articles.filter((a) => a.category === filters.category);
-  }, [articles, filters.category, searchResults]);
+    const results = searchResults ?? (filters.category === "All"
+      ? articles
+      : articles.filter((a) => a.category === filters.category));
+    return filters.onlyWithImage ? results.filter(hasArticleImage) : results;
+  }, [articles, filters.category, filters.onlyWithImage, searchResults, hasArticleImage]);
 
   const handleUpdateFilters = useCallback((patch: Partial<SearchFilters>) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -344,10 +357,11 @@ export default function App() {
   const showEditorialHero =
     !hasCustomSearchActive &&
     filters.category === "All" &&
-    displayedArticles.length >= 4;
+    displayedArticles.length >= 4 &&
+    displayedArticles.some(hasArticleImage);
 
   const leadArticle = showEditorialHero
-    ? displayedArticles.find((a) => a.imageUrl) || displayedArticles[0]
+    ? displayedArticles.find(hasArticleImage) ?? null
     : null;
 
   const secondaryArticles = useMemo(() => {
@@ -375,6 +389,17 @@ export default function App() {
     showEditorialHero,
     visibleCount,
   ]);
+
+  // Partition the visible page without dropping any stories or changing the
+  // original pagination count. Failed photographs migrate to text headlines.
+  const photoArticles = useMemo(
+    () => feedArticles.filter(hasArticleImage),
+    [feedArticles, hasArticleImage]
+  );
+  const headlineArticles = useMemo(
+    () => feedArticles.filter((article) => !hasArticleImage(article)),
+    [feedArticles, hasArticleImage]
+  );
 
   const totalRemaining = useMemo(() => {
     if (!showEditorialHero || !leadArticle) {
@@ -563,22 +588,17 @@ export default function App() {
                   {/* Lead Story (8 cols) */}
                   <article className="flex flex-col justify-between lg:col-span-8 lg:border-r lg:border-slate-200 lg:pr-8">
                     <div>
-                      <div className="aspect-[16/9] w-full overflow-hidden rounded-md border border-slate-200 bg-slate-100">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedArticle(leadArticle)}
-                          className="block h-full w-full cursor-pointer text-left"
-                        >
-                          <NewsImage
-                            src={leadArticle.imageUrl}
-                            alt={leadArticle.title}
-                            category={leadArticle.category}
-                            source={leadArticle.source}
-                            className="h-full w-full transition-transform duration-300 hover:scale-[1.01]"
-                            priority
-                          />
-                        </button>
-                      </div>
+                      <NewsImage
+                        src={leadArticle.imageUrl}
+                        alt={leadArticle.title}
+                        category={leadArticle.category}
+                        source={leadArticle.source}
+                        className="h-full w-full transition-transform duration-300 hover:scale-[1.01]"
+                        containerClassName="block aspect-[16/9] w-full cursor-pointer overflow-hidden rounded-md border border-slate-200 bg-slate-100 text-left"
+                        onClick={() => setSelectedArticle(leadArticle)}
+                        onUnavailable={handleImageUnavailable}
+                        priority
+                      />
 
                       <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                         <span className="font-semibold text-[#C8102E]">
@@ -779,26 +799,24 @@ export default function App() {
                   </div>
                 ) : (
                   <>
+                    {photoArticles.length > 0 && (
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                      {feedArticles.map((article) => (
+                      {photoArticles.map((article) => (
                         <article
                           key={article.id}
                           className="flex flex-col justify-between rounded-md border border-slate-200 bg-white transition-colors hover:border-slate-300"
                         >
                           <div>
-                            <button
-                              type="button"
+                            <NewsImage
+                              src={article.imageUrl}
+                              alt={article.title}
+                              category={article.category}
+                              source={article.source}
+                              className="h-full w-full transition-transform duration-300 hover:scale-[1.02]"
+                              containerClassName="block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-t-md border-b border-slate-100 text-left"
                               onClick={() => setSelectedArticle(article)}
-                              className="block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-t-md border-b border-slate-100 text-left"
-                            >
-                              <NewsImage
-                                src={article.imageUrl}
-                                alt={article.title}
-                                category={article.category}
-                                source={article.source}
-                                className="h-full w-full transition-transform duration-300 hover:scale-[1.02]"
-                              />
-                            </button>
+                              onUnavailable={handleImageUnavailable}
+                            />
 
                             <div className="p-5">
                               {/* Zero-Pill Metadata */}
@@ -887,6 +905,45 @@ export default function App() {
                         </article>
                       ))}
                     </div>
+
+                    )}
+
+                    {headlineArticles.length > 0 && (
+                      <section aria-label="More headlines" className={photoArticles.length > 0 ? "mt-10" : ""}>
+                        <h3 className="mb-3 border-b border-slate-200 pb-3 font-display text-xl font-bold text-[#1B2038]">
+                          {photoArticles.length > 0 ? "More Headlines" : "Headlines"}
+                        </h3>
+                        <div className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white px-5">
+                          {headlineArticles.map((article) => (
+                            <article key={article.id} className="py-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                                    <span className="font-semibold text-[#C8102E]">{article.category}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <span><HighlightText text={article.source} query={filters.q} /></span>
+                                    <span aria-hidden="true">·</span>
+                                    <time dateTime={article.publishedAt}>{formatRelativeTime(article.publishedAt)}</time>
+                                  </div>
+                                  <h4 className="mt-1.5 font-display text-lg font-bold leading-snug text-[#1B2038]">
+                                    <button type="button" onClick={() => setSelectedArticle(article)} className="cursor-pointer text-left hover:text-[#C8102E]">
+                                      <HighlightText text={article.title} query={filters.q} />
+                                    </button>
+                                  </h4>
+                                </div>
+                                <button type="button" onClick={() => handleToggleSave(article)} aria-label={savedIds.has(article.id) ? "Remove from saved" : "Save story"} className="shrink-0 cursor-pointer p-1 text-slate-500 hover:text-[#1B2038]">
+                                  <Bookmark className={`h-4 w-4 ${savedIds.has(article.id) ? "fill-[#1B2038] text-[#1B2038]" : ""}`} />
+                                </button>
+                              </div>
+                              <div className="mt-2 flex flex-wrap items-center gap-4 text-xs">
+                                <button type="button" onClick={() => setSelectedArticle(article)} className="cursor-pointer font-semibold text-[#1B2038] hover:text-[#C8102E]">Read summary</button>
+                                <a href={article.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-slate-500 hover:text-[#C8102E]">Source <ExternalLink className="h-3 w-3" aria-hidden="true" /></a>
+                              </div>
+                            </article>
+                          ))}
+                        </div>
+                      </section>
+                    )}
 
                     {totalRemaining > 0 && (
                       <div className="mt-8 text-center">
@@ -1077,6 +1134,7 @@ export default function App() {
         article={selectedArticle}
         isSaved={selectedArticle ? savedIds.has(selectedArticle.id) : false}
         onToggleSave={handleToggleSave}
+        onImageUnavailable={handleImageUnavailable}
         onClose={() => setSelectedArticle(null)}
       />
     </div>
