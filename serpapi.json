@@ -1,15 +1,48 @@
 {
-  "fetchedAt": "2026-11-30T01:37:59.104Z",
+  "fetchedAt": "2026-11-30T02:16:36.749Z",
   "articles": [
     {
-      "id": "pfm_1djxb24",
-      "title": "63 million under alerts as powerful winds, difficult weather impact last of Thanksgiving travel for some",
-      "source": "CBS News",
-      "link": "https://www.cbsnews.com/news/post-thanksgiving-travel-weather-wind-alerts/",
-      "imageUrl": "https://assets1.cbsnewsstatic.com/hub/i/r/2026/11/29/d69ee997-b391-4abb-b7be-c37a919e5b54/thumbnail/1200x630/a9913173bf99d506c81c1952c6e7a646/ap26329496548652.jpg",
-      "publishedAt": "2026-11-30T00:22:51.000Z",
+      "id": "pfm_zc6rlz",
+      "title": "WASHINGTON, United States — Nvidia boss Jensen Huang, fresh off his shock reinstatement, faces grilling by US lawmakers this week over his explosive sex-and-espionage scandal involving China that has raised national security questions and roiled globa",
+      "source": "LinkedIn",
+      "link": "https://www.linkedin.com/posts/the-manila-times_washington-united-states-nvidia-boss-jensen-activity-7532989234287325184-DyZP",
+      "imageUrl": "https://media.licdn.com/dms/image/v2/D5622AQFzNCzUpizIrg/feedshare-shrink_800/B56aIqNyxEKoAg-/0/1796004588842?e=2147483647&v=beta&t=uJVA5qvrR6lgsnJKMYYOPMBBPu0GiKdERCM0HYOeOqw",
+      "publishedAt": "2026-11-30T02:09:49.000Z",
+      "category": "Technology",
+      "summary": "Read the original report from LinkedIn for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_phfnq7",
+      "title": "Targeting Cyber Scam Center Enablers in Southeast Asia",
+      "source": "U.S. Embassy in Singapore (.gov)",
+      "link": "https://sg.usembassy.gov/targeting-cyber-scam-center-enablers-in-southeast-asia/",
+      "imageUrl": "https://sg.usembassy.gov/wp-content/uploads/sites/20/2022/11/3.png",
+      "publishedAt": "2026-11-30T01:07:41.000Z",
       "category": "U.S. News",
-      "summary": "Read the original report from CBS News for full details.",
+      "summary": "Read the original report from U.S. Embassy in Singapore (.gov) for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_17nk5tf",
+      "title": "International Criminal Court meets under cloud of US sanctions",
+      "source": "Yahoo",
+      "link": "https://www.yahoo.com/news/world/articles/international-criminal-court-meets-under-010512993.html",
+      "imageUrl": "https://s.yimg.com/lo/mysterio/api/a90be82be63b140c7e9ff24964612cfe9e0cc0e53fa04be9040e3edb3f56762a/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Freuters.com%2F763b1a7247f230e992c1bf33af51341f.jpg_up.jpg",
+      "publishedAt": "2026-11-30T01:05:00.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Yahoo for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_1pudubh",
+      "title": "Not Everyone in the U.S. is on Board: Florida and Rhode Island Publicly Say “No” to Apple Wallet Digital IDs",
+      "source": "Mashdigi",
+      "link": "https://mashdigi.com/intl/en/apple-wallet-digital-license-rejected-by-states/",
+      "imageUrl": "https://mashdigi.com/wp-content/uploads/Digital-ID-Card-Art-side.jpg",
+      "publishedAt": "2026-11-30T01:00:26.000Z",
+      "category": "Technology",
+      "summary": "Read the original report from Mashdigi for full details.",
       "readTimeMin": 1
     },
     {
@@ -24,14 +57,14 @@
       "readTimeMin": 1
     },
     {
-      "id": "pfm_7y8j0n",
-      "title": "Trump taunts Sánchez over Spanish election defeat",
-      "source": "POLITICO.eu",
-      "link": "https://www.politico.eu/article/spain-election-2026-donald-trump-taunts-pedro-sanchez-over-defeat/",
-      "imageUrl": "https://www.politico.eu/cdn-cgi/image/width=1160,height=773,quality=80,onerror=redirect,format=auto/wp-content/uploads/2026/11/30/GettyImages-2306963083-scaled.jpg",
-      "publishedAt": "2026-11-30T00:18:00.000Z",
-      "category": "Politics",
-      "summary": "Read the original report from POLITICO.eu for full details.",
+      "id": "pfm_2ygclk",
+      "title": "Iran Update, November 29, 2026",
+      "source": "Institute for the Study of War",
+      "link": "https://understandingwar.org/research/middle-east/iran-update-november-29-2026/",
+      "imageUrl": "https://understandingwar.org/wp-content/uploads/2026/11/Daily-Iran-Update-Horizontal-Graphic-November-29-2026.webp",
+      "publishedAt": "2026-11-30T00:17:57.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Institute for the Study of War for full details.",
       "readTimeMin": 1
     },
     {
@@ -64,7 +97,7 @@
       "imageUrl": "https://assets2.cbsnewsstatic.com/hub/i/r/2026/11/28/0ff638e5-e007-4748-94d4-b63f2346e1c7/thumbnail/1200x630/619b101a9878af6bcaf7e5c185a55d10/gettyimages-2306688209.jpg",
       "publishedAt": "2026-11-29T23:39:00.000Z",
       "category": "Technology",
-      "summary": "Read the original report from CBS News for full details.",
+      "summary": "The Saudi-led coalition that is fighting the Iran-backed Houthi militia said it intercepted more ballistic missile attacks on Saturday.",
       "readTimeMin": 1
     },
     {
@@ -101,6 +134,17 @@
       "readTimeMin": 1
     },
     {
+      "id": "pfm_tdttdk",
+      "title": "FireFly to commence trading on the OTCQX Best Market in the United States",
+      "source": "The Manila Times",
+      "link": "https://www.manilatimes.net/2026/11/30/tmt-newswire/globenewswire/firefly-to-commence-trading-on-the-otcqx-best-market-in-the-united-states/2479695",
+      "imageUrl": "https://www.manilatimes.net/manilatimes/uploads/images/2026/11/30/1328980.png",
+      "publishedAt": "2026-11-29T22:35:14.000Z",
+      "category": "Business",
+      "summary": "Read the original report from The Manila Times for full details.",
+      "readTimeMin": 1
+    },
+    {
       "id": "pfm_1sepejb",
       "title": "FireFly to commence trading on the OTCQX Best Market in the United States",
       "source": "Carroll County Mirror-Democrat",
@@ -109,6 +153,17 @@
       "publishedAt": "2026-11-29T22:29:25.000Z",
       "category": "Business",
       "summary": "Read the original report from Carroll County Mirror-Democrat for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_1d06d9h",
+      "title": "U.S. investors will be able to trade FireFly shares in dollars through local brokers, with no new shares issued.",
+      "source": "Stock Titan",
+      "link": "https://www.stocktitan.net/news/FFMFF/fire-fly-to-commence-trading-on-the-otcqx-best-market-in-the-united-t0t72af6wxov.html",
+      "imageUrl": "https://static.stocktitan.net/company-logo/ffmff-lg.png?v=9ca8924836",
+      "publishedAt": "2026-11-29T22:29:00.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Stock Titan for full details.",
       "readTimeMin": 1
     },
     {
@@ -172,7 +227,7 @@
       "source": "Al Jazeera",
       "link": "https://www.aljazeera.com/news/2026/11/29/patently-false-spacex-denies-claims-that-iran-used-starlink-to-attack-us",
       "imageUrl": "https://www.aljazeera.com/wp-content/uploads/2026/11/ap_6b0bf17d29dc2-1795944829.jpg?resize=1920%2C1440",
-      "publishedAt": "2026-11-29T21:14:42.000Z",
+      "publishedAt": "2026-11-29T21:21:05.000Z",
       "category": "Technology",
       "summary": "Read the original report from Al Jazeera for full details.",
       "readTimeMin": 1
@@ -189,6 +244,17 @@
       "readTimeMin": 1
     },
     {
+      "id": "pfm_tragn3",
+      "title": "America is snatching many of Europe’s best founders",
+      "source": "The Economist",
+      "link": "https://www.economist.com/business/2026/11/29/america-is-snatching-many-of-europes-best-founders",
+      "imageUrl": "https://www.economist.com/cdn-cgi/image/width=1424,quality=80,format=auto/content-assets/images/20261205_WBD001.jpg",
+      "publishedAt": "2026-11-29T20:53:47.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from The Economist for full details.",
+      "readTimeMin": 1
+    },
+    {
       "id": "pfm_16mcawf",
       "title": "United States Lime & Minerals director sells $2.2M in stock",
       "source": "Investing.com",
@@ -197,6 +263,28 @@
       "publishedAt": "2026-11-29T20:52:32.000Z",
       "category": "Business",
       "summary": "Read the original report from Investing.com for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_e0hd30",
+      "title": "Russian envoy warns US task force in Caspian Sea threatens littoral states",
+      "source": "Tehran Times",
+      "link": "https://www.tehrantimes.com/news/532672/Russian-envoy-warns-US-task-force-in-Caspian-Sea-threatens-littoral",
+      "imageUrl": "https://media.mehrnews.com/d/2025/12/03/4/5807822.jpg?ts=1764788543424",
+      "publishedAt": "2026-11-29T20:49:08.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Tehran Times for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_etndao",
+      "title": "Form 4 United States Lime & Minerals Inc: Antoine M. Doumet (Director) For: 9 September",
+      "source": "Investing.com Canada",
+      "link": "https://ca.investing.com/news/stock-market-news/form-4-united-states-lime--minerals-inc-antoine-m-doumet-director-for-9-september-93CH-4984436",
+      "imageUrl": "https://content-media.investing.com/news/moved_LYNXMPEM450ND_1200_L.jpg",
+      "publishedAt": "2026-11-29T20:39:05.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Investing.com Canada for full details.",
       "readTimeMin": 1
     },
     {
@@ -222,17 +310,6 @@
       "readTimeMin": 1
     },
     {
-      "id": "pfm_8jvcnv",
-      "title": "[Man-Ki Kim] Who speaks for a trillion-dollar Korea?",
-      "source": "The Korea Herald",
-      "link": "https://www.koreaherald.com/article/10952992",
-      "imageUrl": "https://wimg.heraldcorp.com/news/cms/2026/11/29/news-p.v1.20261129.0d77b67e2ef04e3c97dcd871a488125a_P1.jpg",
-      "publishedAt": "2026-11-29T20:29:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from The Korea Herald for full details.",
-      "readTimeMin": 1
-    },
-    {
       "id": "pfm_cfyh2s",
       "title": "Mikaela Shiffrin finishes 3rd in her opening slalom of the season as Camille Rast wins in Killington",
       "source": "The Denver Post",
@@ -241,17 +318,6 @@
       "publishedAt": "2026-11-29T20:27:39.000Z",
       "category": "U.S. News",
       "summary": "Read the original report from The Denver Post for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_3qh1h7",
-      "title": "The Only Reindeer Farm In The South Lets You Meet Real Reindeer In Bowling Green, Kentucky",
-      "source": "Yahoo",
-      "link": "https://travel.yahoo.com/guides/united-states/kentucky/articles/only-reindeer-farm-south-lets-201000903.html",
-      "imageUrl": "https://s.yimg.com/lo/mysterio/api/749fe369d0ee5076cffdedf18770ee9dabe2c5315ea04789abc92583aeeb72c6/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fsouthern_living_806%2Fb70358070febb9bbd8b40314ca3b3e29.jpg",
-      "publishedAt": "2026-11-29T20:10:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Yahoo for full details.",
       "readTimeMin": 1
     },
     {
@@ -277,6 +343,17 @@
       "readTimeMin": 1
     },
     {
+      "id": "pfm_1mf504s",
+      "title": "Canada falls to U.S. at women's Para hockey worlds",
+      "source": "CBC",
+      "link": "https://www.cbc.ca/sports/paralympics/canada-women-para-hockey-world-championship-november-29-9.7441042",
+      "imageUrl": "https://i.cbc.ca/ais/06713b31-94d8-41eb-9642-7c04a2281c88,1795973157334/full/max/0/default.jpg?im=Crop%2Crect%3D%288%2C0%2C1053%2C592%29%3B",
+      "publishedAt": "2026-11-29T19:53:57.000Z",
+      "category": "Sports",
+      "summary": "Read the original report from CBC for full details.",
+      "readTimeMin": 1
+    },
+    {
       "id": "pfm_1bm8t3m",
       "title": "SpaceX denies that Starlink was used by Iranian military against U.S.",
       "source": "TechCrunch",
@@ -299,6 +376,39 @@
       "readTimeMin": 1
     },
     {
+      "id": "pfm_1xqez5i",
+      "title": "SpaceX says report that Iran used Starlink to attacks US forces is ‘patently false’",
+      "source": "The Straits Times",
+      "link": "https://www.straitstimes.com/world/united-states/spacex-says-report-that-iran-used-starlink-to-attacks-us-forces-is-patently-false",
+      "imageUrl": "https://cassette.sphdigital.com.sg/image/straitstimes/77794bef9881b8aa59e095b2dcb91c250f2bc20b7b66c505914ad6126e9e21d2",
+      "publishedAt": "2026-11-29T19:40:00.000Z",
+      "category": "Technology",
+      "summary": "Read the original report from The Straits Times for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_1ca6taq",
+      "title": "Parsons Secures Up to $100M Contract Amendment for West Coast Environmental Remediation",
+      "source": "Construction Owners",
+      "link": "https://www.constructionowners.com/news/parsons-secures-up-to-100m-contract-amendment-for-west-coast-environmental-remediation",
+      "imageUrl": "https://cdn.prod.website-files.com/652fcecc382c56c3cf3a3fcc/6b09c37280fad7718d3717ef_Untitled%20Design%20-%202026-11-27T232231.976.png",
+      "publishedAt": "2026-11-29T19:31:43.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Construction Owners for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_wzisk9",
+      "title": "U.S. Drought Update: Where Did Drought Improve or Get Worse?",
+      "source": "WeatherBug",
+      "link": "https://www.weatherbug.com/news/US%20Drought%20Update%20Where%20Did%20Drought%20Improve%20or%20Get%20Worse?source=news",
+      "imageUrl": "https://www.weatherbug.com/_next/image?url=https%3A%2F%2Fcms-assets-con.cdn.weatherbug.net%2Fassets%2Fcontentitems%2Fbf%2Fbf981dc0-a4bf-4626-84c6-631a43efd0d1%2F52e0ce98-d40a-4283-82d1-d0fe816ebf4b%2F5bd71ba3-685b-4343-85bd-0a89756fde43.webp&w=3840&q=75",
+      "publishedAt": "2026-11-29T19:25:00.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from WeatherBug for full details.",
+      "readTimeMin": 1
+    },
+    {
       "id": "pfm_1s3ejl9",
       "title": "Musk's SpaceX denies Post report Iran used Starlink against U.S. forces, demands retraction",
       "source": "CNBC",
@@ -306,7 +416,7 @@
       "imageUrl": "https://image.cnbcfm.com/api/v1/image/108114154-1741710289993-gettyimages-2203965898-porzycki-starlink250311_npDzQ.jpeg?v=1741710333&w=1600&h=900",
       "publishedAt": "2026-11-29T18:43:29.000Z",
       "category": "Technology",
-      "summary": "Read the original report from CNBC for full details.",
+      "summary": "Elon Musk's SpaceX is demanding a Washington Post retraction over Iran's alleged use of Starlink against U.S. forces as scrutiny of its contracts mounts.",
       "readTimeMin": 1
     },
     {
@@ -318,6 +428,17 @@
       "publishedAt": "2026-11-29T18:18:19.000Z",
       "category": "Technology",
       "summary": "Read the original report from South China Morning Post for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_11csyun",
+      "title": "Post-holiday travelers could face rough ride home as stormy weather hits parts of US",
+      "source": "ABC News - Breaking News, Latest News and Videos",
+      "link": "https://abcnews.com/US/post-holiday-travelers-face-rough-ride-home-stormy/story?id=138512483",
+      "imageUrl": "https://s.abcnews.com/images/US/windy-south-abc-bh-112926_1795965037546_hpMain_16x9_1600.jpg",
+      "publishedAt": "2026-11-29T18:03:57.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from ABC News - Breaking News, Latest News and Videos for full details.",
       "readTimeMin": 1
     },
     {
@@ -343,6 +464,17 @@
       "readTimeMin": 1
     },
     {
+      "id": "pfm_1d4chsu",
+      "title": "Trump’s Chosen Refugees Say They’re Being Mistaken for White Nationalists",
+      "source": "The New York Times",
+      "link": "https://www.nytimes.com/2026/11/29/world/africa/trump-south-africa-refugees.html",
+      "imageUrl": "https://static01.nyt.com/images/2026/11/29/multimedia/29int-safrica-afrikaners-hbfw/29int-safrica-afrikaners-hbfw-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
+      "publishedAt": "2026-11-29T17:40:32.000Z",
+      "category": "Politics",
+      "summary": "Read the original report from The New York Times for full details.",
+      "readTimeMin": 1
+    },
+    {
       "id": "pfm_iqy9qm",
       "title": "Mexico accused the United States of interfering in its internal affairs through a hunt for corrupt officials",
       "source": "Українські Національні Новини (УНН)",
@@ -365,17 +497,6 @@
       "readTimeMin": 1
     },
     {
-      "id": "pfm_1lgmzst",
-      "title": "Prediction markets are eating into states' gambling revenues—but a push to tax them faces high hurdles",
-      "source": "Fortune",
-      "link": "https://fortune.com/2026/11/29/states-tax-prediction-markets-legal-fight/",
-      "imageUrl": "https://fortune.com/img-assets/wp-content/uploads/2026/11/GettyImages-2303174326-e1795629929183.jpg?format=webp&w=1440&quality=75",
-      "publishedAt": "2026-11-29T17:00:00.000Z",
-      "category": "Business",
-      "summary": "Read the original report from Fortune for full details.",
-      "readTimeMin": 1
-    },
-    {
       "id": "pfm_9i42ki",
       "title": "Mikaela Shiffrin leads 1st run of Killington World Cup slalom",
       "source": "WesternSlopeNow.com",
@@ -384,6 +505,17 @@
       "publishedAt": "2026-11-29T16:57:47.000Z",
       "category": "U.S. News",
       "summary": "Read the original report from WesternSlopeNow.com for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_1djxb24",
+      "title": "63 million under alerts as powerful winds, difficult weather impact last of Thanksgiving travel for some",
+      "source": "CBS News",
+      "link": "https://www.cbsnews.com/news/post-thanksgiving-travel-weather-wind-alerts/",
+      "imageUrl": "https://assets1.cbsnewsstatic.com/hub/i/r/2026/11/29/d69ee997-b391-4abb-b7be-c37a919e5b54/thumbnail/1200x630/a9913173bf99d506c81c1952c6e7a646/ap26329496548652.jpg",
+      "publishedAt": "2026-11-29T16:53:00.000Z",
+      "category": "U.S. News",
+      "summary": "Millions were under weather alerts across the United States on Sunday, as difficult weather threatened to snarl the last of Thanksgiving travel.",
       "readTimeMin": 1
     },
     {
@@ -431,6 +563,17 @@
       "readTimeMin": 1
     },
     {
+      "id": "pfm_n76bs2",
+      "title": "Women's World Cups embrace joint hosting",
+      "source": "Inside The Games",
+      "link": "https://www.insidethegames.biz/articles/womens-world-cups-embrace-joint-hosting",
+      "imageUrl": "https://itg-media.lon1.cdn.digitaloceanspaces.com/images/01a226ab-9b87-8e8a-bcda-61b8f6a710f2/01a226ab-9b87-8e8a-bcda-61b8f6a710f2_w2560.webp",
+      "publishedAt": "2026-11-29T15:39:07.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Inside The Games for full details.",
+      "readTimeMin": 1
+    },
+    {
       "id": "pfm_14owvao",
       "title": "The Invisible Incentive: How Phantom Stock And Deferred Compensation Work For You",
       "source": "Legal 500",
@@ -475,28 +618,6 @@
       "readTimeMin": 1
     },
     {
-      "id": "pfm_1r2ehy0",
-      "title": "Midterm wins in Texas and Kansas show how religion could help Democrats win back red states",
-      "source": "The Conversation",
-      "link": "https://theconversation.com/midterm-wins-in-texas-and-kansas-show-how-religion-could-help-democrats-win-back-red-states-297124",
-      "imageUrl": "https://images.theconversation.com/files/774625/original/file-20261126-76-wohhqp.jpg?ixlib=rb-4.1.1&rect=0%2C0%2C5158%2C3438&q=50&auto=format&w=768&h=512&fit=crop&dpr=2",
-      "publishedAt": "2026-11-29T14:10:59.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from The Conversation for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_1ug50y3",
-      "title": "Iranian commander says military plans under consideration to break US naval blockade",
-      "source": "Middle East Monitor",
-      "link": "https://www.middleeastmonitor.com/20261129-iranian-commander-says-military-plans-under-consideration-to-break-us-naval-blockade/",
-      "imageUrl": "https://i0.wp.com/www.middleeastmonitor.com/wp-content/uploads/2026/05/AA-20260502-41268997-41268982-BANNER_ABOUT_STRAIT_OF_HORMUZ_HUNG_IN_TEHRAN-scaled-e1777806563974.jpg?fit=1200%2C764&ssl=1",
-      "publishedAt": "2026-11-29T14:03:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Middle East Monitor for full details.",
-      "readTimeMin": 1
-    },
-    {
       "id": "pfm_1mb1pr9",
       "title": "Zelensky rejects US-mediated peace deal with Russia that ‘makes Ukraine pay’",
       "source": "The Hill",
@@ -526,7 +647,7 @@
       "imageUrl": "https://media-cldnry.s-nbcnews.com/image/upload/t_fit-1500w,f_auto,q_auto:best/rockcms/2026-11/161128-LAX-earthquake-aa-310-d6307b.jpg",
       "publishedAt": "2026-11-29T13:51:00.000Z",
       "category": "U.S. News",
-      "summary": "Read the original report from NBC News for full details.",
+      "summary": "Saturday’s earthquake was the strongest to hit the Los Angeles area since 2014.",
       "readTimeMin": 1
     },
     {
@@ -541,6 +662,17 @@
       "readTimeMin": 1
     },
     {
+      "id": "pfm_fyqep1",
+      "title": "Cyberpunk Vibes Intensify as Sketchy Solar Arrays Sweep the Nation",
+      "source": "Futurism",
+      "link": "https://futurism.com/science-energy/cyberpunk-diy-balcony-solar-energy-photovoltaic",
+      "imageUrl": "https://futurism.com/wp-content/uploads/2026/11/sketchy-solar-arrays-sweep-nation.jpg?quality=85&w=2048",
+      "publishedAt": "2026-11-29T12:50:00.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Futurism for full details.",
+      "readTimeMin": 1
+    },
+    {
       "id": "pfm_lcxr8",
       "title": "Did Iran use Musk’s Starlink in attacks against US forces?",
       "source": "Al Jazeera",
@@ -549,6 +681,17 @@
       "publishedAt": "2026-11-29T12:09:53.000Z",
       "category": "U.S. News",
       "summary": "Read the original report from Al Jazeera for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_6loktu",
+      "title": "OPEC+ fails to make progress on key 2027 decisions as rifts emerge",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/29/opec-oil-output-iran-war.html",
+      "imageUrl": "https://image.cnbcfm.com/api/v1/image/108348624-1786556071951-gettyimages-1060639398-SAUDI_ARAMCO_RAS_TANURA.jpeg?v=1786556124&w=1600&h=900",
+      "publishedAt": "2026-11-29T12:01:42.000Z",
+      "category": "U.S. News",
+      "summary": "The Iran war and disagreements over production capacity threaten another difficult year for OPEC+, as the rival U.S. continues to gain market share.",
       "readTimeMin": 1
     },
     {
@@ -607,17 +750,6 @@
       "readTimeMin": 1
     },
     {
-      "id": "pfm_11crrby",
-      "title": "The first skirmish over the Democrats’ future",
-      "source": "The Economist",
-      "link": "https://www.economist.com/united-states/2026/11/29/the-first-skirmish-over-the-democrats-future",
-      "imageUrl": "https://www.economist.com/cdn-cgi/image/width=1424,quality=80,format=auto/content-assets/images/20261128_USD001.jpg",
-      "publishedAt": "2026-11-29T09:20:30.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from The Economist for full details.",
-      "readTimeMin": 1
-    },
-    {
       "id": "pfm_noczvb",
       "title": "Syria could meet half its electricity demand from renewables by 2040",
       "source": "United Nations Development Programme",
@@ -637,6 +769,17 @@
       "publishedAt": "2026-11-29T07:59:06.000Z",
       "category": "U.S. News",
       "summary": "Read the original report from Equitable Growth for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_1bojij0",
+      "title": "Visiting Derby was 'a dream', says Lara Croft superfan",
+      "source": "BBC",
+      "link": "https://www.bbc.com/news/articles/c9y7ry2eekp8o",
+      "imageUrl": "https://ichef.bbci.co.uk/news/480/cpsprodpb/2d06/live/54e84360-ea5a-11f1-89b9-f318b11567ea.jpg.webp",
+      "publishedAt": "2026-11-29T07:17:20.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from BBC for full details.",
       "readTimeMin": 1
     },
     {
@@ -695,6 +838,17 @@
       "readTimeMin": 1
     },
     {
+      "id": "pfm_pia7tb",
+      "title": "Utah State University proposes to bring NASA-led Space Academy to Utah",
+      "source": "KSL",
+      "link": "https://www.ksl.com/article/51647679/utah-state-university-proposes-to-bring-nasa-led-space-academy-to-utah",
+      "imageUrl": "https://img.ksl.com/slc/3209/320950/32095085.jpeg?filter=kslv2/responsive_story_lg",
+      "publishedAt": "2026-11-29T00:32:10.000Z",
+      "category": "Technology",
+      "summary": "Read the original report from KSL for full details.",
+      "readTimeMin": 1
+    },
+    {
       "id": "pfm_1nr1c55",
       "title": "SpaceX says Washington Post reporting Iran used Starlink to attack US forces is 'patently false'",
       "source": "Reuters",
@@ -713,7 +867,7 @@
       "imageUrl": "https://image.cnbcfm.com/api/v1/image/108247979-1767604279292-gettyimages-2224911086-raa-starlink250719_np4C3.jpeg?v=1779316795&w=1600&h=900",
       "publishedAt": "2026-11-28T23:25:57.000Z",
       "category": "U.S. News",
-      "summary": "Read the original report from CNBC for full details.",
+      "summary": "Elon Musk became enraged upon learning of two unauthorized uses of Starlink that his team concluded were related to the Iran war, the report said.",
       "readTimeMin": 1
     },
     {
@@ -735,18 +889,40 @@
       "imageUrl": "https://image.cnbcfm.com/api/v1/image/108560372-17959046402026-11-28t181153z_749263046_rc26xoa7culm_rtrmadp_0_united-fidelity-bank-m-a-first-citizens-bank.jpeg?v=1795904670&w=1600&h=900",
       "publishedAt": "2026-11-28T22:28:03.000Z",
       "category": "U.S. News",
-      "summary": "Read the original report from CNBC for full details.",
+      "summary": "The Federal Deposit Insurance Corp. said First Citizens Bank would take over all deposits and assets of Evansville, Indiana-based United Fidelity.",
       "readTimeMin": 1
     },
     {
-      "id": "pfm_c04px6",
-      "title": "Canada–United States Border: New Entry Rules From December 1",
-      "source": "Diplomacy and Law",
-      "link": "https://www.diplomacyandlaw.com/post/canada-united-states-border",
-      "imageUrl": "https://static.wixstatic.com/media/aa0720_42280c33791c4665b4161acc995d1550~mv2.png/v1/fill/w_1672,h_941,al_c,q_90/aa0720_42280c33791c4665b4161acc995d1550~mv2.png",
-      "publishedAt": "2026-11-28T17:35:55.000Z",
+      "id": "pfm_1jxgvly",
+      "title": "How Many Fifth Freedom Routes Does Emirates Fly Into The United States?",
+      "source": "Simple Flying",
+      "link": "https://simpleflying.com/how-many-fifth-freedom-routes-emirates-united-states/",
+      "imageUrl": "https://static0.simpleflyingimages.com/wordpress/wp-content/uploads/2026/10/285-emirates-airbus-a380-miguel-lagoa-_-shutterstock.jpg?w=1600&h=900&fit=crop",
+      "publishedAt": "2026-11-28T19:00:18.000Z",
       "category": "U.S. News",
-      "summary": "Read the original report from Diplomacy and Law for full details.",
+      "summary": "Read the original report from Simple Flying for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_1stk55r",
+      "title": "Rare Level 4 flash flood risk issued for Los Angeles as Super El Niño-fueled storm threatens 30+ million",
+      "source": "FOX Weather",
+      "link": "https://www.foxweather.com/weather-news/super-el-nino-cross-country-storm-southern-california-flash-flooding-december",
+      "imageUrl": "https://images.foxweather.com/static.foxweather.com/www.foxweather.com/content/uploads/2023/12/1024/512/Screenshot-2023-12-21-at-12.32.52-PM.png?ve=1&tl=1",
+      "publishedAt": "2026-11-28T17:57:00.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from FOX Weather for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_n29osj",
+      "title": "Canada–United States border crossing rules change Dec. 1: What do you need to enter now?",
+      "source": "Clarin.com",
+      "link": "https://www.clarin.com/us-news/canadaunited-states-border-crossing-rules-change-dec-1-what-do-you-need-to-enter-now_0_OLTEJTtuRY.html",
+      "imageUrl": "https://www.clarin.com/img/2026/11/28/3LgBbdqiF_1200x630__1.jpg",
+      "publishedAt": "2026-11-28T17:40:06.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from Clarin.com for full details.",
       "readTimeMin": 1
     },
     {
@@ -758,6 +934,17 @@
       "publishedAt": "2026-11-28T16:02:00.000Z",
       "category": "Politics",
       "summary": "Read the original report from The Guardian for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_xlz37y",
+      "title": "U.S. denies Iran claims over USS Abraham Lincoln strike and Hormuz tolls",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/28/centcom-iran-abraham-lincoln-hormuz-tanker-claims.html",
+      "imageUrl": "https://image.cnbcfm.com/api/v1/image/108560359-1795872235990-gettyimages-2306503388-IRAN-HORMOZGAN_PROVINCE-THE_STRAIT_OF_HORMUZ-MERCHANT_VESSELS.jpeg?v=1795872246&w=1600&h=900",
+      "publishedAt": "2026-11-28T14:06:43.000Z",
+      "category": "U.S. News",
+      "summary": "Centcom denied a claim by the head of Iran's navy that his country's forces struck the USS Abraham Lincoln aircraft carrier on the first day of the war.",
       "readTimeMin": 1
     },
     {
@@ -780,6 +967,17 @@
       "publishedAt": "2026-11-28T12:00:11.000Z",
       "category": "U.S. News",
       "summary": "Read the original report from The New York Times for full details.",
+      "readTimeMin": 1
+    },
+    {
+      "id": "pfm_1xtjwda",
+      "title": "The number of US airlines continues to shrink. That’s bad news for passengers",
+      "source": "CNN",
+      "link": "https://www.cnn.com/2026/11/28/economy/us-airline-industry-consolidation",
+      "imageUrl": "https://media.cnn.com/api/v1/images/stellar/prod/gettyimages-2306153048.jpg?c=original&q=w_1041,c_fill",
+      "publishedAt": "2026-11-28T10:00:15.000Z",
+      "category": "U.S. News",
+      "summary": "Read the original report from CNN for full details.",
       "readTimeMin": 1
     },
     {
@@ -827,124 +1025,36 @@
       "readTimeMin": 1
     },
     {
-      "id": "pfm_18awkog",
-      "title": "Nuclear Power in the USA",
-      "source": "World Nuclear Association",
-      "link": "https://world-nuclear.org/information-library/country-profiles/countries-t-z/usa-nuclear-power",
-      "imageUrl": "https://world-nuclear.org/images/articles/86693fda-956c-46bb-bc6e-7ab913659cd5.png",
-      "publishedAt": "2026-11-27T08:00:00.000Z",
+      "id": "pfm_1h7xz5c",
+      "title": "Severe Thanksgiving storms leave roads flooded and trees fallen",
+      "source": "BBC",
+      "link": "https://www.bbc.com/news/videos/ckvg20y511p4o",
+      "imageUrl": "https://ichef.bbci.co.uk/news/1024/branded_news/f8b3/live/b600e9f0-ea81-11f1-a094-5fdc692f3e33.jpg",
+      "publishedAt": "2026-11-27T16:46:47.000Z",
       "category": "U.S. News",
-      "summary": "Read the original report from World Nuclear Association for full details.",
+      "summary": "Read the original report from BBC for full details.",
       "readTimeMin": 1
     },
     {
-      "id": "pfm_14nw4ou",
-      "title": "\"Season's Greenings: National Parks and Historic Places\" 2026 holiday exhibit",
-      "source": "United States Botanic Garden (.gov)",
-      "link": "https://www.usbg.gov/holiday",
-      "imageUrl": "https://www.usbg.gov/sites/default/files/images/usbg_holiday_show_-_capitol_building_and_poinsettias_2.jpg",
-      "publishedAt": "2026-11-26T12:00:00.000Z",
+      "id": "pfm_1oltd73",
+      "title": "U.S. Forces Disable Commercial Vessel During Blockade Enforcement Against Iran",
+      "source": "U.S. Central Command (.mil)",
+      "link": "https://www.centcom.mil/MEDIA/PUBLIC-RELEASES/Article/4660484/us-forces-disable-commercial-vessel-during-blockade-enforcement-against-iran/",
+      "imageUrl": "https://d1ldvf68ux039x.cloudfront.net/thumbs/frames/video/2611/1031212/DOD_112177493.0000000/720w_q95.jpg",
+      "publishedAt": "2026-11-27T16:33:14.000Z",
       "category": "U.S. News",
-      "summary": "Read the original report from United States Botanic Garden (.gov) for full details.",
+      "summary": "Read the original report from U.S. Central Command (.mil) for full details.",
       "readTimeMin": 1
     },
     {
-      "id": "pfm_10ztrp3",
-      "title": "12,760 Cool and Unusual Things to Do in United States",
-      "source": "Atlas Obscura",
-      "link": "https://www.atlasobscura.com/things-to-do/united-states",
-      "imageUrl": "https://img.atlasobscura.com/bZTX5YMozS9yZf7fGpOUpmfZe6PgoeNgW4Y9bSrq3h8/rs:fill:600:400:1/g:ce/q:81/sm:1/scp:1/ar:1/aHR0cHM6Ly9hdGxh/cy1kZXYuczMuYW1h/em9uYXdzLmNvbS91/cGxvYWRzL3BsYWNl/X2ltYWdlcy8zYmNi/ZDg3MDIzMWIzZjcz/NTVfNTE1OTE5MTI5/MF85ODA0ZWE0MmIy/X28uanBn.jpg",
-      "publishedAt": "2026-11-25T08:00:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Atlas Obscura for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_rs2vhp",
-      "title": "New World Screwworm Outbreak",
-      "source": "Centers for Disease Control and Prevention | CDC (.gov)",
-      "link": "https://www.cdc.gov/new-world-screwworm/situation-summary/index.html",
-      "imageUrl": "https://www.cdc.gov/new-world-screwworm/media/images/2025/09/screwworm-fly.png",
-      "publishedAt": "2026-11-25T08:00:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Centers for Disease Control and Prevention | CDC (.gov) for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_gtjhot",
-      "title": "Avian Influenza | Animal and Plant Health Inspection Service",
-      "source": "Animal and Plant Health Inspection Service (.gov)",
-      "link": "https://www.aphis.usda.gov/livestock-poultry-disease/avian/avian-influenza",
-      "imageUrl": "https://www.aphis.usda.gov/sites/default/files/styles/16_9_ratio/public/white-chicken-standing-in-a-field.jpg",
-      "publishedAt": "2026-11-25T08:00:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Animal and Plant Health Inspection Service (.gov) for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_1p98jzh",
-      "title": "Screwworm.gov | Animal and Plant Health Inspection Service",
-      "source": "USDA (.gov)",
-      "link": "https://www.aphis.usda.gov/animals/animal-health/livestock-and-poultry-disease/stop-screwworm",
-      "imageUrl": "https://www.aphis.usda.gov/sites/default/files/2025-11/nws-cluster.jpg",
-      "publishedAt": "2026-11-24T08:00:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from USDA (.gov) for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_bi0jvi",
-      "title": "Was the United States Founded as a Republic or a Democracy?",
-      "source": "Colonial Williamsburg",
-      "link": "https://www.colonialwilliamsburg.org/discover/civics/was-the-united-states-founded-as-a-republic-or-a-democracy/",
-      "imageUrl": "https://cwf20siteprodstg.blob.core.windows.net/prod/images/democracy-Cover_image.2e16d0ba.format-jpeg.fill-1200x800.jpg",
-      "publishedAt": "2026-11-24T08:00:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Colonial Williamsburg for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_z9xt19",
-      "title": "Measles Is a Growing Risk for Adults in the United States",
-      "source": "The New York Times",
-      "link": "https://www.nytimes.com/2026/11/23/health/measles-adults-vaccine-boosters.html",
-      "imageUrl": "https://static01.nyt.com/images/2026/11/21/multimedia/21DC-MEASLES-ADULT-01-fbtw/21DC-MEASLES-ADULT-01-fbtw-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
-      "publishedAt": "2026-11-23T15:20:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from The New York Times for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_9oobd3",
-      "title": "New World Screwworm | Animal and Plant Health Inspection Service",
-      "source": "Animal and Plant Health Inspection Service (.gov)",
-      "link": "https://www.aphis.usda.gov/livestock-poultry-disease/cattle/ticks/screwworm",
-      "imageUrl": "https://www.aphis.usda.gov/sites/default/files/styles/16_9_ratio/public/screwworm.jpg",
-      "publishedAt": "2026-11-23T08:00:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Animal and Plant Health Inspection Service (.gov) for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_nrb64b",
-      "title": "Global Monkeypox: Current Situation",
-      "source": "Centers for Disease Control and Prevention | CDC (.gov)",
-      "link": "https://www.cdc.gov/monkeypox/situation-summary/index.html",
-      "imageUrl": "https://www.cdc.gov/monkeypox/media/images/2024/09/26500_lores.jpg",
-      "publishedAt": "2026-11-23T08:00:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Centers for Disease Control and Prevention | CDC (.gov) for full details.",
-      "readTimeMin": 1
-    },
-    {
-      "id": "pfm_1uau881",
-      "title": "Clade I Monkeypox Outbreaks",
-      "source": "Centers for Disease Control and Prevention | CDC (.gov)",
-      "link": "https://www.cdc.gov/monkeypox/outbreaks/2023/index.html",
-      "imageUrl": "https://www.cdc.gov/monkeypox/media/images/2024/09/26500_lores.jpg",
-      "publishedAt": "2026-11-23T08:00:00.000Z",
-      "category": "U.S. News",
-      "summary": "Read the original report from Centers for Disease Control and Prevention | CDC (.gov) for full details.",
+      "id": "pfm_agfuji",
+      "title": "Spain's Sanchez concedes defeat in election that could pull Madrid closer to Trump’s Washington",
+      "source": "CNBC",
+      "link": "https://www.cnbc.com/2026/11/27/spain-election-trump-sanchez.html",
+      "imageUrl": "https://image.cnbcfm.com/api/v1/image/108559840-1795691440117-gettyimages-2306294564-AFP_D8MK768.jpeg?v=1795991946&w=1600&h=900",
+      "publishedAt": "2026-11-27T13:00:42.000Z",
+      "category": "Politics",
+      "summary": "Polls closed on Sunday for a snap election in Spain that could bring socialist Prime Minister Pedro Sánchez's eight years in power to an end.",
       "readTimeMin": 1
     }
   ]
