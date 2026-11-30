@@ -39,9 +39,12 @@ const CATEGORIES: NewsCategory[] = [
   "All",
   "U.S. News",
   "Politics",
+  "World",
   "Business",
-  "Technology",
   "Sports",
+  "Technology",
+  "Science",
+  "Health",
   "Culture",
   "Christian News",
 ];
@@ -244,7 +247,7 @@ export function AdvancedSearchPanel({
               }
               className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-[#111827] focus:border-[#1B2038] focus:outline-none"
             >
-              {CATEGORIES.map((cat) => (
+              {CATEGORIES.filter((cat) => cat === "All" || cat === filters.category || (categoryCounts[cat] ?? 0) > 0).map((cat) => (
                 <option key={cat} value={cat}>
                   {cat} ({categoryCounts[cat] ?? 0})
                 </option>

@@ -36,9 +36,12 @@ const ALL_CATEGORIES: NewsCategory[] = [
   "All",
   "U.S. News",
   "Politics",
+  "World",
   "Business",
-  "Technology",
   "Sports",
+  "Technology",
+  "Science",
+  "Health",
   "Culture",
   "Christian News",
 ];
@@ -468,7 +471,7 @@ export default function App() {
             aria-label="Filter by U.S. news section"
             className="flex items-center gap-1 overflow-x-auto"
           >
-            {ALL_CATEGORIES.map((cat) => {
+            {ALL_CATEGORIES.filter((cat) => cat === "All" || cat === filters.category || (categoryCounts[cat] ?? 0) > 0).map((cat) => {
               const active = filters.category === cat;
               const count = categoryCounts[cat] ?? 0;
               return (
@@ -1064,7 +1067,7 @@ export default function App() {
             </div>
 
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/80">
-              {ALL_CATEGORIES.map((cat) => (
+              {ALL_CATEGORIES.filter((cat) => cat === "All" || cat === filters.category || (categoryCounts[cat] ?? 0) > 0).map((cat) => (
                 <button
                   key={cat}
                   type="button"

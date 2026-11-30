@@ -4,6 +4,9 @@ export type NewsCategory =
   | "Politics"
   | "Business"
   | "Technology"
+  | "Science"
+  | "World"
+  | "Health"
   | "Sports"
   | "Culture"
   | "Christian News";

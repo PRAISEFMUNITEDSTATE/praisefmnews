@@ -27,7 +27,9 @@ const FEED_SOURCES: FeedSource[] = [
   { url: "https://moxie.foxnews.com/google-publisher/politics.xml", defaultCategory: "Politics", sourceFallback: "Fox News" },
   { url: "https://moxie.foxnews.com/google-publisher/sports.xml", defaultCategory: "Sports", sourceFallback: "Fox News" },
   { url: "https://moxie.foxnews.com/google-publisher/tech.xml", defaultCategory: "Technology", sourceFallback: "Fox News" },
-  { url: "https://moxie.foxnews.com/google-publisher/science.xml", defaultCategory: "Technology", sourceFallback: "Fox News" },
+  { url: "https://moxie.foxnews.com/google-publisher/science.xml", defaultCategory: "Science", sourceFallback: "Fox News" },
+  { url: "https://moxie.foxnews.com/google-publisher/world.xml", defaultCategory: "World", sourceFallback: "Fox News" },
+  { url: "https://moxie.foxnews.com/google-publisher/health.xml", defaultCategory: "Health", sourceFallback: "Fox News" },
   { url: "https://moxie.foxnews.com/google-publisher/latest.xml", defaultCategory: "U.S. News", sourceFallback: "Fox News" },
 ];
 
@@ -199,7 +201,10 @@ function normalizeText(value: string): string {
 function foxCategory(path: string, fallback: ArticleCategory): ArticleCategory {
   if (/^\/(?:politics)(?:\/|$)/i.test(path)) return "Politics";
   if (/^\/sports(?:\/|$)/i.test(path)) return "Sports";
-  if (/^\/(?:tech|science)(?:\/|$)/i.test(path)) return "Technology";
+  if (/^\/science(?:\/|$)/i.test(path)) return "Science";
+  if (/^\/tech(?:\/|$)/i.test(path)) return "Technology";
+  if (/^\/world(?:\/|$)/i.test(path)) return "World";
+  if (/^\/health(?:\/|$)/i.test(path)) return "Health";
   if (/^\/business(?:\/|$)/i.test(path)) return "Business";
   if (/^\/entertainment(?:\/|$)/i.test(path)) return "Culture";
   if (/^\/(?:faith|religion)(?:\/|$)/i.test(path)) return "Christian News";
@@ -241,7 +246,7 @@ function parseRssItem(item: CustomRssItem, feed: FeedSource): NewsArticle | null
       !["www.foxnews.com", "foxnews.com"].includes(url.hostname)) return null;
   // Exclude obvious opinion, videos and non-news entries from the latest feed.
   if (/^\/(?:opinion|video|videos|games|deals)(?:\/|$)/i.test(url.pathname)) return null;
-  if (feed.url.endsWith("/latest.xml") && !/^\/(?:us|politics|sports|tech|science|business|entertainment|faith|religion)(?:\/|$)/i.test(url.pathname)) return null;
+  if (feed.url.endsWith("/latest.xml") && !/^\/(?:us|politics|sports|tech|science|world|health|business|entertainment|faith|religion)(?:\/|$)/i.test(url.pathname)) return null;
   const source = "Fox News";
   const summary = cleanHtml(item.description || item.summary || item.contentSnippet);
 
@@ -276,6 +281,9 @@ function getMetadataSummary() {
     Politics: 0,
     Business: 0,
     Technology: 0,
+    Science: 0,
+    World: 0,
+    Health: 0,
     Sports: 0,
     Culture: 0,
     "Christian News": 0,

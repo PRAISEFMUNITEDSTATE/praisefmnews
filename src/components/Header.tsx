@@ -12,8 +12,8 @@ const HEADER_CATEGORIES: Array<{ label: string; value: NewsCategory }> = [
   { label: "Latest", value: "All" },
   { label: "U.S. News", value: "U.S. News" },
   { label: "Politics", value: "Politics" },
-  { label: "Business", value: "Business" },
-  { label: "Technology", value: "Technology" },
+  { label: "World", value: "World" },
+  { label: "Sports", value: "Sports" },
 ];
 
 export function Header({
