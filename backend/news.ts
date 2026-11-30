@@ -507,7 +507,12 @@ export function createNewsApp() {
   app.disable("x-powered-by");
   app.use("/api/news", (_req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
-    if (process.env.VERCEL || process.env.NODE_ENV === "production" || process.env.FOX_PRIVATE_TEST !== "true") {
+    if (
+      process.env.FOX_PUBLIC_ENABLED !== "true" &&
+      (process.env.VERCEL ||
+        process.env.NODE_ENV === "production" ||
+        process.env.FOX_PRIVATE_TEST !== "true")
+    ) {
       res.status(403).json({ error: "Fox RSS is enabled only for explicit private development evaluation." });
       return;
     }
