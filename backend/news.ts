@@ -98,6 +98,11 @@ const FEED_SOURCES: FeedSource[] = [
   },
 ];
 
+// Optional official science/technology source. Enable only after reviewing media rights.
+if (process.env.ENABLE_NASA_FEED === "true") {
+  FEED_SOURCES.push({ url: "https://www.nasa.gov/news-release/feed/", defaultCategory: "Technology", sourceFallback: "NASA" });
+}
+
 interface CustomRssItem {
   guid?: string;
   id?: string;
@@ -141,6 +146,20 @@ let lastUpdatedIso = "";
 let lastAttempt = 0;
 let feedStatus = { total: FEED_SOURCES.length, successful: 0, failed: 0 };
 let refreshPromise: Promise<NewsArticle[]> | null = null;
+let photoFeedReport: Array<{ feed: string; url: string; successful: boolean; articles: number; withImage: number }> = [];
+
+function photoCoverage(articles: NewsArticle[]) {
+  const groups = new Map<string, { source: string; articles: number; withImage: number }>();
+  for (const article of articles) {
+    const row = groups.get(article.source) || { source: article.source, articles: 0, withImage: 0 };
+    row.articles++;
+    if (article.imageUrl) row.withImage++;
+    groups.set(article.source, row);
+  }
+  return Array.from(groups.values()).map(row => ({ ...row, withoutImage: row.articles - row.withImage,
+    coveragePercent: Math.round(1000 * row.withImage / row.articles) / 10 }))
+    .sort((a, b) => b.withoutImage - a.withoutImage || a.source.localeCompare(b.source));
+}
 
 function decodeHtmlEntities(input: string): string {
   return input
@@ -210,11 +229,19 @@ function htmlAttributes(tag: string): Record<string, string> {
   return attrs;
 }
 
+function srcsetCandidates(value: string | undefined): string[] {
+  if (!value) return [];
+  return value.split(",").map(entry => {
+    const [url, size] = entry.trim().split(/\s+/);
+    return { url, weight: parseFloat(size || "0") || 0 };
+  }).filter(entry => entry.url).sort((a, b) => b.weight - a.weight).map(entry => entry.url);
+}
+
 function extractImageUrl(item: CustomRssItem): string | null {
   const candidates: unknown[] = [
     ...mediaImages(item.mediaContent),
     ...mediaImages(item.mediaGroup),
-    ...(item.enclosure?.type?.startsWith("image/") ? [item.enclosure.url] : []),
+    ...(item.enclosure?.type?.startsWith("image/") || (!item.enclosure?.type && /\.(?:jpe?g|png|webp|avif|gif)(?:[?#]|$)/i.test(item.enclosure?.url || "")) ? [item.enclosure?.url] : []),
     ...mediaImages(item.mediaThumbnail),
   ];
   for (const html of [item.encodedContent, item.content, item.description, item.summary]) {
@@ -222,7 +249,8 @@ function extractImageUrl(item: CustomRssItem): string | null {
     for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
       const attrs = htmlAttributes(tag);
       if ((attrs.width && Number(attrs.width) < 100) || (attrs.height && Number(attrs.height) < 75)) continue;
-      candidates.push(attrs["data-src"], attrs["data-original"], attrs.src);
+      candidates.push(attrs["data-src"], attrs["data-original"],
+        ...srcsetCandidates(attrs["data-srcset"]), ...srcsetCandidates(attrs.srcset), attrs.src);
     }
   }
   for (const candidate of candidates) {
@@ -487,6 +515,12 @@ async function performRefresh(): Promise<NewsArticle[]> {
     const successful = results.filter((r) => r.status === "fulfilled").length;
     feedStatus = { total: results.length, successful, failed: results.length - successful };
     results.forEach((r, i) => { if (r.status === "rejected") console.warn("RSS failed:", FEED_SOURCES[i].sourceFallback); });
+    photoFeedReport = results.map((result, index) => {
+      const articles = result.status === "fulfilled" ? result.value : [];
+      return { feed: FEED_SOURCES[index].sourceFallback, url: FEED_SOURCES[index].url,
+        successful: result.status === "fulfilled", articles: articles.length,
+        withImage: articles.filter(a => !!a.imageUrl).length };
+    });
     const incoming = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
     await enrichArticleImages(incoming);
     const newlyAdded: NewsArticle[] = [];
@@ -807,7 +841,12 @@ export function createNewsApp() {
   });
 
   app.get("/api/news/health", (_req: Request, res: Response) => {
-    res.status(sortedArticles.length && feedStatus.successful > 0 ? 200 : 503).json({ lastUpdated: lastUpdatedIso, articleCount: sortedArticles.length, articlesWithImage: sortedArticles.filter(a => a.imageUrl).length, articlesWithoutImage: sortedArticles.filter(a => !a.imageUrl).length, feedStatus, stale: feedStatus.successful === 0 });
+    res.status(sortedArticles.length && feedStatus.successful > 0 ? 200 : 503).json({ lastUpdated: lastUpdatedIso, articleCount: sortedArticles.length, articlesWithImage: sortedArticles.filter(a => a.imageUrl).length, articlesWithoutImage: sortedArticles.filter(a => !a.imageUrl).length,
+      imageCoveragePercent: sortedArticles.length ? Math.round(1000 * sortedArticles.filter(a => a.imageUrl).length / sortedArticles.length) / 10 : 0,
+      photosBySource: photoCoverage(sortedArticles),
+      photosByFeed: photoFeedReport.map(row => ({ ...row, withoutImage: row.articles - row.withImage,
+        coveragePercent: row.articles ? Math.round(1000 * row.withImage / row.articles) / 10 : 0 })),
+      feedStatus, stale: feedStatus.successful === 0 });
   });
 
   app.get("/api/news/bulletins", (req: Request, res: Response) => {
