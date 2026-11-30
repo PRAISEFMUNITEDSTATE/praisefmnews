@@ -110,8 +110,10 @@ interface CustomRssItem {
   summary?: string;
   description?: string;
   enclosure?: { url?: string; type?: string };
-  mediaContent?: Array<{ $?: { url?: string } }> | { $?: { url?: string } };
-  mediaThumbnail?: Array<{ $?: { url?: string } }> | { $?: { url?: string } };
+  mediaContent?: unknown;
+  mediaThumbnail?: unknown;
+  mediaGroup?: unknown;
+  encodedContent?: string;
   source?: string | { _?: string };
 }
 
@@ -123,8 +125,10 @@ const parser = new Parser<Record<string, unknown>, CustomRssItem>({
   },
   customFields: {
     item: [
-      ["media:content", "mediaContent"],
-      ["media:thumbnail", "mediaThumbnail"],
+      ["media:content", "mediaContent", { keepArray: true }],
+      ["media:thumbnail", "mediaThumbnail", { keepArray: true }],
+      ["media:group", "mediaGroup", { keepArray: true }],
+      ["content:encoded", "encodedContent"],
       ["description", "description"],
       ["source", "source"],
     ],
@@ -163,44 +167,157 @@ function cleanHtml(raw: string | undefined): string {
   return decodeHtmlEntities(withoutTags).replace(/\s+/g, " ").trim();
 }
 
+// Only HTTPS image addresses; no image proxy or fabricated photographs.
+function safeImageUrl(raw: unknown, base?: string): string | null {
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  try {
+    const value = decodeHtmlEntities(raw.trim());
+    if (!/^https:\/\//i.test(value) && !(base && !base.includes("news.google.com/") && /^(?:\/|\.\.?\/)/.test(value))) return null;
+    const url = new URL(value, base);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    if (/\.(svg|mp4|mp3|m4a|mov|webm|pdf|ico|xml)(?:$|[?#])/i.test(url.pathname)) return null;
+    if (/(?:1x1|tracking[-_]?pixel|\/pixel[./]|\/favicon[./]|\/logo[./]|\/placeholder[./])/i.test(url.pathname)) return null;
+    return url.href;
+  } catch { return null; }
+}
+
+function mediaImages(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(mediaImages);
+  if (!value || typeof value !== "object") return [];
+  const node = value as Record<string, unknown>;
+  const attrs = (node.$ || node) as Record<string, unknown>;
+  const medium = String(attrs.medium || "").toLowerCase();
+  const type = String(attrs.type || "").toLowerCase();
+  const width = Number(attrs.width || 0);
+  const height = Number(attrs.height || 0);
+  const result: string[] = [];
+  if ((!medium || medium === "image") && (!type || type.startsWith("image/")) &&
+      (!width || width >= 100) && (!height || height >= 75) && typeof attrs.url === "string") {
+    result.push(attrs.url);
+  }
+  for (const key of ["media:content", "media:thumbnail", "media:group"]) {
+    result.push(...mediaImages(node[key]));
+  }
+  return result;
+}
+
+function htmlAttributes(tag: string): Record<string, string> {
+  const attrs: Record<string, string> = {};
+  const pattern = /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+  for (const match of tag.matchAll(pattern)) {
+    attrs[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? "";
+  }
+  return attrs;
+}
+
 function extractImageUrl(item: CustomRssItem): string | null {
-  const candidates: Array<string | undefined> = [];
-
-  if (item.enclosure?.url) {
-    candidates.push(item.enclosure.url);
-  }
-  if (Array.isArray(item.mediaContent)) {
-    candidates.push(item.mediaContent[0]?.$?.url);
-  } else if (item.mediaContent?.$?.url) {
-    candidates.push(item.mediaContent.$?.url);
-  }
-  if (Array.isArray(item.mediaThumbnail)) {
-    candidates.push(item.mediaThumbnail[0]?.$?.url);
-  } else if (item.mediaThumbnail?.$?.url) {
-    candidates.push(item.mediaThumbnail.$?.url);
-  }
-
-  const htmlSources = [item.content, item.description, item.summary];
-  for (const html of htmlSources) {
-    if (!html) continue;
-    const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
-    if (match?.[1]) {
-      candidates.push(match[1]);
+  const candidates: unknown[] = [
+    ...mediaImages(item.mediaContent),
+    ...mediaImages(item.mediaGroup),
+    ...(item.enclosure?.type?.startsWith("image/") ? [item.enclosure.url] : []),
+    ...mediaImages(item.mediaThumbnail),
+  ];
+  for (const html of [item.encodedContent, item.content, item.description, item.summary]) {
+    if (typeof html !== "string") continue;
+    for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
+      const attrs = htmlAttributes(tag);
+      if ((attrs.width && Number(attrs.width) < 100) || (attrs.height && Number(attrs.height) < 75)) continue;
+      candidates.push(attrs["data-src"], attrs["data-original"], attrs.src);
     }
   }
-
   for (const candidate of candidates) {
-    if (!candidate) continue;
-    const trimmed = candidate.trim();
-    if (
-      (trimmed.startsWith("https://") || trimmed.startsWith("http://")) &&
-      !trimmed.includes("1x1") &&
-      !trimmed.includes("pixel")
-    ) {
-      return trimmed;
-    }
+    const url = safeImageUrl(candidate, item.link);
+    if (url) return url;
   }
   return null;
+}
+
+// Optional metadata lookup, only for explicitly authorized publisher hosts.
+// No Google News redirect decoding, no following redirects, no open proxy.
+const KNOWN_PHOTO_HOSTS = new Set(["www.nytimes.com", "nytimes.com", "www.npr.org", "npr.org"]);
+const photoCache = new Map<string, { url: string | null; expires: number }>();
+function permittedPhotoPage(link: string): boolean {
+  try {
+    const u = new URL(link);
+    const authorized = (process.env.PHOTO_METADATA_HOSTS || "").toLowerCase().split(",").map(h => h.trim());
+    return u.protocol === "https:" && !u.port && !u.username && !u.password &&
+      KNOWN_PHOTO_HOSTS.has(u.hostname) && authorized.includes(u.hostname);
+  } catch { return false; }
+}
+
+function imageFromMetadata(html: string, page: string): string | null {
+  const images = new Map<string, string>();
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    const attrs = htmlAttributes(tag);
+    const key = (attrs.property || attrs.name || "").toLowerCase();
+    if (attrs.content && !images.has(key)) images.set(key, attrs.content);
+  }
+  for (const key of ["og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src"]) {
+    const url = safeImageUrl(images.get(key), page);
+    if (url) return url;
+  }
+  return null;
+}
+
+async function fetchArticleImage(link: string): Promise<string | null> {
+  if (!permittedPhotoPage(link)) return null;
+  const cached = photoCache.get(link);
+  if (cached && cached.expires > Date.now()) return cached.url;
+  let image: string | null = null;
+  try {
+    const response = await fetch(link, {
+      redirect: "error", signal: AbortSignal.timeout(2200),
+      headers: { Accept: "text/html", "User-Agent": "PraiseFMNews/2.1 (+https://praisefmnews.vercel.app)" },
+    });
+    if (response.ok && response.headers.get("content-type")?.includes("text/html") && response.body) {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let html = ""; let bytes = 0;
+      try {
+        while (bytes < 262144) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = value.subarray(0, 262144 - bytes);
+          bytes += chunk.byteLength;
+          html += decoder.decode(chunk, { stream: true });
+          if (/<\/head\s*>/i.test(html)) break;
+        }
+        image = imageFromMetadata(html, link);
+      } finally { await reader.cancel().catch(() => {}); }
+    } else { await response.body?.cancel(); }
+  } catch { /* Metadata is optional: never block delivery of RSS news. */ }
+  if (photoCache.size >= 500) photoCache.delete(photoCache.keys().next().value!);
+  photoCache.set(link, { url: image, expires: Date.now() + (image ? 43200000 : 1800000) });
+  return image;
+}
+
+function photoMatchKey(article: NewsArticle): string {
+  const source = normalizeText(article.source).replace(/[^a-z0-9 ]/g, "").trim();
+  const canonical = /^(the new york times|nyt (politics|business|sports))$/.test(source) ? "nyt" :
+    /^npr( politics| business)?$/.test(source) ? "npr" : source;
+  return canonical + "::" + normalizeText(article.title).replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+async function enrichArticleImages(articles: NewsArticle[]): Promise<void> {
+  const directImages = new Map<string, string>();
+  const direct = articles.filter(a => {
+    try { return KNOWN_PHOTO_HOSTS.has(new URL(a.link).hostname); } catch { return false; }
+  });
+  // At most six metadata requests in parallel, and only when opted in.
+  const eligible = direct.filter(a => !a.imageUrl && permittedPhotoPage(a.link))
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  const unique = Array.from(new Map(eligible.map(a => [a.link, a])).values());
+  const pending = unique.filter(a => !photoCache.has(a.link) || photoCache.get(a.link)!.expires <= Date.now()).slice(0, 6);
+  await Promise.all(pending.map(async a => { a.imageUrl = await fetchArticleImage(a.link); }));
+  for (const a of direct) {
+    const cached = photoCache.get(a.link);
+    if (!a.imageUrl && cached && cached.expires > Date.now()) a.imageUrl = cached.url;
+    if (a.imageUrl) directImages.set(photoMatchKey(a), a.imageUrl);
+  }
+  // Share a photo only for the exact same normalized headline AND publisher.
+  for (const a of articles) {
+    if (!a.imageUrl) a.imageUrl = directImages.get(photoMatchKey(a)) || null;
+  }
 }
 
 function normalizeText(value: string): string {
@@ -370,6 +487,8 @@ async function performRefresh(): Promise<NewsArticle[]> {
     const successful = results.filter((r) => r.status === "fulfilled").length;
     feedStatus = { total: results.length, successful, failed: results.length - successful };
     results.forEach((r, i) => { if (r.status === "rejected") console.warn("RSS failed:", FEED_SOURCES[i].sourceFallback); });
+    const incoming = results.flatMap(result => result.status === "fulfilled" ? result.value : []);
+    await enrichArticleImages(incoming);
     const newlyAdded: NewsArticle[] = [];
     for (const res of results) {
       if (res.status !== "fulfilled") continue;
@@ -688,7 +807,7 @@ export function createNewsApp() {
   });
 
   app.get("/api/news/health", (_req: Request, res: Response) => {
-    res.status(sortedArticles.length && feedStatus.successful > 0 ? 200 : 503).json({ lastUpdated: lastUpdatedIso, articleCount: sortedArticles.length, feedStatus, stale: feedStatus.successful === 0 });
+    res.status(sortedArticles.length && feedStatus.successful > 0 ? 200 : 503).json({ lastUpdated: lastUpdatedIso, articleCount: sortedArticles.length, articlesWithImage: sortedArticles.filter(a => a.imageUrl).length, articlesWithoutImage: sortedArticles.filter(a => !a.imageUrl).length, feedStatus, stale: feedStatus.successful === 0 });
   });
 
   app.get("/api/news/bulletins", (req: Request, res: Response) => {
