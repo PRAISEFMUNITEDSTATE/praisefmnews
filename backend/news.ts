@@ -430,6 +430,17 @@ function mergeArticlePreview(existing: NewsArticle, incoming: NewsArticle): News
   return updated;
 }
 
+// Also filter RSS and older snapshots so social posts cannot return via fallback.
+function editorialArticleAllowed(title: string, source: string, link: string): boolean {
+  if (title.length > 180 || title.trim().split(/\s+/).length > 30 || title.trim().length < 8) return false;
+  if (/^(linkedin|facebook|instagram|tiktok|reddit|twitter|youtube|x)(?:\.com)?$/i.test(source.trim())) return false;
+  try {
+    const host = new URL(link).hostname.toLowerCase();
+    if (/(^|\.)(linkedin\.com|facebook\.com|instagram\.com|tiktok\.com|reddit\.com|twitter\.com|x\.com|youtube\.com|youtu\.be|threads\.net)$/.test(host)) return false;
+  } catch { return false; }
+  return true;
+}
+
 function parseRssItem(item: CustomRssItem, feed: FeedSource): NewsArticle | null {
   const rawTitle = cleanHtml(item.title);
   const link = item.link?.trim();
@@ -453,6 +464,8 @@ function parseRssItem(item: CustomRssItem, feed: FeedSource): NewsArticle | null
       }
     }
   }
+
+  if (!editorialArticleAllowed(title, source, link)) return null;
 
   // Google News RSS descriptions list related headlines, not article summaries.
   let summary = feed.isGoogleNews ? "" : cleanHtml(
@@ -561,7 +574,7 @@ async function performRefresh(): Promise<NewsArticle[]> {
     const { snapshot, mode, stale } = await snapshotTask;
     const snapshotArticles = snapshot.articles.filter(a => {
       const published = Date.parse(a.publishedAt);
-      return !!safeImageUrl(a.imageUrl) && Number.isFinite(published) && published <= now + 300_000 && now - published <= 7 * 86_400_000;
+      return editorialArticleAllowed(a.title, a.source, a.link) && !!safeImageUrl(a.imageUrl) && Number.isFinite(published) && published <= now + 300_000 && now - published <= 7 * 86_400_000;
     });
     let added = 0;
     let enriched = 0;
