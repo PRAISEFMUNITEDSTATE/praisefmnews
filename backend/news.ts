@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { serpapiSnapshot } from "./serpapi-snapshot.ts";
+import { loadSerpapiSnapshot } from "./serpapi-remote.ts";
 import express from "express";
 import type { Request, Response } from "express";
 import Parser from "rss-parser";
@@ -147,7 +148,7 @@ let lastUpdatedIso = "";
 let lastAttempt = 0;
 let feedStatus = { total: FEED_SOURCES.length, successful: 0, failed: 0 };
 let refreshPromise: Promise<NewsArticle[]> | null = null;
-let serpapiReport = { fetchedAt: "", available: 0, added: 0, enriched: 0 };
+let serpapiReport = { fetchedAt: "", available: 0, added: 0, enriched: 0, mode: "bundled", stale: true };
 let photoFeedReport: Array<{ feed: string; url: string; successful: boolean; articles: number; withImage: number }> = [];
 
 function photoCoverage(articles: NewsArticle[]) {
@@ -440,14 +441,15 @@ function parseRssItem(item: CustomRssItem, feed: FeedSource): NewsArticle | null
     }
   }
 
-  let summary = cleanHtml(
+  // Google News RSS descriptions list related headlines, not article summaries.
+  let summary = feed.isGoogleNews ? "" : cleanHtml(
     item.contentSnippet || item.summary || item.description
   );
   if (summary === rawTitle || summary.startsWith(title)) {
     summary = summary.slice(title.length).replace(/^[\s\-–·]+/, "").trim();
   }
   if (!summary || summary.length < 15) {
-    summary = `Live U.S. news coverage reported via ${source}. Open the full report from the original publication.`;
+    summary = `Read the original report from ${source} for full details.`;
   }
   if (summary.length > 260) {
     summary = `${summary.slice(0, 257).trim()}...`;
@@ -504,6 +506,7 @@ function getMetadataSummary() {
 async function performRefresh(): Promise<NewsArticle[]> {
   lastAttempt = Date.now();
   {
+    const snapshotTask = loadSerpapiSnapshot(serpapiSnapshot);
     const results = await Promise.allSettled(
       FEED_SOURCES.map(async (feed) => {
         const parsed = await parser.parseURL(feed.url);
@@ -544,7 +547,8 @@ async function performRefresh(): Promise<NewsArticle[]> {
 
     // The optional snapshot is generated outside Vercel. No paid API calls per visitor.
     const now = Date.now();
-    const snapshotArticles = serpapiSnapshot.articles.filter(a => {
+    const { snapshot, mode, stale } = await snapshotTask;
+    const snapshotArticles = snapshot.articles.filter(a => {
       const published = Date.parse(a.publishedAt);
       return !!safeImageUrl(a.imageUrl) && Number.isFinite(published) && published <= now + 300_000 && now - published <= 7 * 86_400_000;
     });
@@ -567,7 +571,7 @@ async function performRefresh(): Promise<NewsArticle[]> {
         added++;
       }
     }
-    serpapiReport = { fetchedAt: serpapiSnapshot.fetchedAt, available: snapshotArticles.length, added, enriched };
+    serpapiReport = { fetchedAt: snapshot.fetchedAt, available: snapshotArticles.length, added, enriched, mode, stale };
 
     // Keep up to 300 most recent U.S. articles in memory
     sortedArticles = Array.from(articleMap.values())
