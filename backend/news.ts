@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { serpapiSnapshot } from "./serpapi-snapshot.ts";
 import express from "express";
 import type { Request, Response } from "express";
 import Parser from "rss-parser";
@@ -146,6 +147,7 @@ let lastUpdatedIso = "";
 let lastAttempt = 0;
 let feedStatus = { total: FEED_SOURCES.length, successful: 0, failed: 0 };
 let refreshPromise: Promise<NewsArticle[]> | null = null;
+let serpapiReport = { fetchedAt: "", available: 0, added: 0, enriched: 0 };
 let photoFeedReport: Array<{ feed: string; url: string; successful: boolean; articles: number; withImage: number }> = [];
 
 function photoCoverage(articles: NewsArticle[]) {
@@ -540,6 +542,33 @@ async function performRefresh(): Promise<NewsArticle[]> {
       }
     }
 
+    // The optional snapshot is generated outside Vercel. No paid API calls per visitor.
+    const now = Date.now();
+    const snapshotArticles = serpapiSnapshot.articles.filter(a => {
+      const published = Date.parse(a.publishedAt);
+      return !!safeImageUrl(a.imageUrl) && Number.isFinite(published) && published <= now + 300_000 && now - published <= 7 * 86_400_000;
+    });
+    let added = 0;
+    let enriched = 0;
+    const byPublisherAndTitle = new Map(Array.from(articleMap.values()).map(a => [photoMatchKey(a), a]));
+    for (const article of snapshotArticles) {
+      const match = byPublisherAndTitle.get(photoMatchKey(article));
+      if (match) {
+        if (!match.imageUrl) {
+          const updated = { ...match, imageUrl: article.imageUrl };
+          articleMap.set(match.id, updated);
+          byPublisherAndTitle.set(photoMatchKey(updated), updated);
+          enriched++;
+        }
+      } else {
+        articleMap.set(article.id, article);
+        byPublisherAndTitle.set(photoMatchKey(article), article);
+        newlyAdded.push(article);
+        added++;
+      }
+    }
+    serpapiReport = { fetchedAt: serpapiSnapshot.fetchedAt, available: snapshotArticles.length, added, enriched };
+
     // Keep up to 300 most recent U.S. articles in memory
     sortedArticles = Array.from(articleMap.values())
       .sort(
@@ -843,6 +872,7 @@ export function createNewsApp() {
   app.get("/api/news/health", (_req: Request, res: Response) => {
     res.status(sortedArticles.length && feedStatus.successful > 0 ? 200 : 503).json({ lastUpdated: lastUpdatedIso, articleCount: sortedArticles.length, articlesWithImage: sortedArticles.filter(a => a.imageUrl).length, articlesWithoutImage: sortedArticles.filter(a => !a.imageUrl).length,
       imageCoveragePercent: sortedArticles.length ? Math.round(1000 * sortedArticles.filter(a => a.imageUrl).length / sortedArticles.length) / 10 : 0,
+      serpapi: serpapiReport,
       photosBySource: photoCoverage(sortedArticles),
       photosByFeed: photoFeedReport.map(row => ({ ...row, withoutImage: row.articles - row.withImage,
         coveragePercent: row.articles ? Math.round(1000 * row.withImage / row.articles) / 10 : 0 })),
