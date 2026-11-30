@@ -1,5 +1,5 @@
-import { useState, useEffect, useId } from "react";
-import { Radio } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ImageOff, Radio } from "lucide-react";
 
 interface NewsImageProps {
   src: string | null;
@@ -19,64 +19,74 @@ export function NewsImage({
   priority = false,
 }: NewsImageProps) {
   const [hasError, setHasError] = useState(false);
-  const gridId = useId();
-  useEffect(() => setHasError(false), [src]);
 
-  if (!src || hasError) {
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  const imageUrl = src?.trim();
+
+  const validImage =
+    imageUrl && /^https:\/\//i.test(imageUrl);
+
+  // Editorial placeholder
+  if (!validImage || hasError) {
     return (
       <div
-        className={`relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#1B2038] via-[#232A48] to-[#131729] p-5 text-white ${className}`}
+        className={`relative flex flex-col justify-between
+          overflow-hidden bg-gradient-to-br
+          from-[#1B2038] via-[#232A48] to-[#131729]
+          p-5 text-white ${className}`}
         role="img"
-        aria-label={alt}
+        aria-label={`Photo unavailable: ${alt}`}
       >
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-15"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern
-              id={gridId}
-              width="24"
-              height="24"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                d="M 24 0 L 0 0 0 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="0.6"
-              />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill={`url(#${gridId})`} />
-        </svg>
-
-        <div className="relative z-10 flex items-center justify-between">
-          <span className="text-xs font-semibold tracking-wider text-white/80 uppercase">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-widest text-white/80">
             {category}
           </span>
-          <Radio className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
+
+          <Radio
+            className="h-4 w-4 text-[#C8102E]"
+            aria-hidden="true"
+          />
         </div>
 
-        <div className="relative z-10 mt-6">
-          <p className="text-xs font-medium text-white/65">{source}</p>
-          <p className="mt-1 font-display text-base font-semibold leading-snug text-white/95 line-clamp-2">
-            {alt}
+        <div className="flex flex-1 flex-col items-center justify-center py-4">
+          <ImageOff
+            className="mb-3 h-8 w-8 text-white/30"
+            aria-hidden="true"
+          />
+
+          <span className="text-xs text-white/50">
+            Photo unavailable
+          </span>
+        </div>
+
+        <div>
+          <p className="text-xs font-medium text-white/60">
+            {source}
+          </p>
+
+          <p className="mt-1 text-[10px] uppercase tracking-widest text-white/40">
+            Praise FM News
           </p>
         </div>
       </div>
     );
   }
 
+  // Original article photograph
   return (
     <img
-      src={src}
+      src={imageUrl}
       alt={alt}
-      referrerPolicy="no-referrer"
       loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
+      decoding="async"
+      referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
-      className={`object-cover ${className}`}
+      className={`bg-slate-100 object-contain
+        object-center ${className}`}
     />
   );
 }
