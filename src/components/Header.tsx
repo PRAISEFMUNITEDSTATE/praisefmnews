@@ -14,6 +14,9 @@ const HEADER_CATEGORIES: Array<{ label: string; value: NewsCategory }> = [
   { label: "Politics", value: "Politics" },
   { label: "World", value: "World" },
   { label: "Sports", value: "Sports" },
+  { label: "Technology", value: "Technology" },
+  { label: "Science", value: "Science" },
+  { label: "Health", value: "Health" },
 ];
 
 export function Header({
@@ -45,10 +48,10 @@ export function Header({
           </span>
         </a>
 
-        {/* Zone 2: 5 concise single-line U.S. news desk links */}
+        {/* Zone 2: Primary sections; secondary strip remains available on mobile */}
         <nav
           aria-label="Primary sections"
-          className="hidden items-center gap-4 xl:flex"
+          className="hidden h-full min-w-0 items-center gap-3 overflow-x-auto xl:flex"
         >
           {HEADER_CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat.value;
@@ -57,7 +60,7 @@ export function Header({
                 key={cat.value}
                 type="button"
                 onClick={() => onSelectCategory(cat.value)}
-                className={`relative cursor-pointer py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8102E] ${
+                className={`relative flex h-full cursor-pointer items-center px-0.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8102E] ${
                   isActive
                     ? "text-[#C8102E]"
                     : "text-slate-600 hover:text-[#1B2038]"
@@ -67,7 +70,7 @@ export function Header({
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[17px] h-0.5 bg-[#C8102E]"
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-[#C8102E]"
                   />
                 )}
               </button>

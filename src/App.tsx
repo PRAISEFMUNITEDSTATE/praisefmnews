@@ -71,6 +71,32 @@ function loadRecentQueries(): string[] {
   }
 }
 
+// Front-page selection only: prefer recent U.S. public-interest news.
+// This is an editorial heuristic, not a factual importance rating.
+function selectEditorialLead(
+  articles: NewsArticle[],
+  hasImage: (article: NewsArticle) => boolean,
+  now = Date.now(),
+): NewsArticle | null {
+  const candidates = articles.filter(hasImage);
+  const domestic = candidates.filter((article) => {
+    const published = Date.parse(article.publishedAt);
+    return (article.category === "U.S. News" || article.category === "Politics") &&
+      Number.isFinite(published) && now - published <= 24 * 60 * 60 * 1000 &&
+      published <= now + 5 * 60 * 1000;
+  });
+  if (!domestic.length) return candidates[0] ?? null;
+
+  const nationalImpact = /\b(?:white house|congress|supreme court|federal government|federal court|national security|public safety|president|senate|house of representatives|government shutdown|national weather service|emergency declaration|hurricane|wildfire|earthquake|federal reserve|inflation|unemployment|election)\b/i;
+  const score = (article: NewsArticle) => {
+    const ageHours = Math.max(0, (now - Date.parse(article.publishedAt)) / 3600000);
+    const impactBonus = nationalImpact.test(article.title + " " + article.summary) ? 12 : 0;
+    return (article.category === "U.S. News" ? 4 : 0) + impactBonus - ageHours * 2;
+  };
+  return [...domestic].sort((a, b) => score(b) - score(a) ||
+    Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0] ?? null;
+}
+
 export default function App() {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [availableSources, setAvailableSources] = useState<string[]>([]);
@@ -338,15 +364,16 @@ export default function App() {
     displayedArticles.length >= 4 &&
     displayedArticles.some(hasArticleImage);
 
-  const leadArticle = showEditorialHero
-    ? displayedArticles.find(hasArticleImage) ?? null
-    : null;
+  const leadArticle = useMemo(
+    () => showEditorialHero ? selectEditorialLead(displayedArticles, hasArticleImage) : null,
+    [showEditorialHero, displayedArticles, hasArticleImage],
+  );
 
   const secondaryArticles = useMemo(() => {
     if (!showEditorialHero || !leadArticle) return [];
     return displayedArticles
       .filter((a) => a.id !== leadArticle.id)
-      .slice(0, 3);
+      .slice(0, 4);
   }, [displayedArticles, leadArticle, showEditorialHero]);
 
   const feedArticles = useMemo(() => {
@@ -557,7 +584,7 @@ export default function App() {
           </div>
         ) : (
           <>
-            {/* Tier 1: Front-Page Editorial Hero (Lead Story + 3 Secondary Features) */}
+            {/* Tier 1: Front-Page Editorial Hero (Lead Story + 4 Secondary Features) */}
             {showEditorialHero && leadArticle && (
               <section
                 aria-label="Top United States headlines"
@@ -645,11 +672,11 @@ export default function App() {
                   </article>
 
                   {/* Secondary Features Stack (4 cols) */}
-                  <div className="flex flex-col justify-between divide-y divide-slate-200 lg:col-span-4">
+                  <div className="flex flex-col justify-start self-start divide-y divide-slate-200 lg:col-span-4">
                     {secondaryArticles.map((item) => (
                       <article
                         key={item.id}
-                        className="py-5 first:pt-0 last:pb-0"
+                        className="py-3.5 first:pt-0 last:pb-0"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                           <div className="flex min-w-0 items-center gap-1.5">
@@ -686,7 +713,7 @@ export default function App() {
                         </div>
 
                         <h2
-                          className="mt-2 font-display text-xl font-bold leading-snug text-[#1B2038]"
+                          className="mt-1.5 font-display text-xl font-bold leading-snug text-[#1B2038]"
                           style={{ textWrap: "balance" }}
                         >
                           <button
@@ -698,7 +725,7 @@ export default function App() {
                           </button>
                         </h2>
 
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-2">
+                        <p className="mt-1.5 text-sm leading-snug text-slate-600 line-clamp-2">
                           {item.summary}
                         </p>
                       </article>
